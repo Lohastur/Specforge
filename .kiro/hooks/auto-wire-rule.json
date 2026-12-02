@@ -1,0 +1,13 @@
+{
+  "name": "Auto-Generate Property Test on New Rule",
+  "description": "Generates a fast-check property test file whenever a new rule-*.ts file is created.",
+  "version": "1",
+  "when": {
+    "type": "fileCreated",
+    "patterns": ["**/src/rules/rule-*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A new rule file was created. Create a corresponding fast-check property test in the sibling test/ folder using seed 20261031 that verifies order invariance, determinism, and bounded integer weight output. Do not modify any index.ts barrel files because rules are auto-discovered via import.meta.glob."
+  }
+}

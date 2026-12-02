@@ -1,0 +1,16 @@
+{
+  "name": "@specforge/skeleton-core",
+  "version": "0.1.0",
+  "description": "Explainable, LLM-free, zero-dependency anomaly detection engine that runs 100% client-side.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  }
+}
