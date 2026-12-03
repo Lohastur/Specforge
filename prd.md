@@ -9,6 +9,7 @@
 - **No LLM in the runtime core:** Anomaly scoring is 100% deterministic, pure TypeScript, and zero-dependency.
 - **No user accounts, auth, or B2B/Startup landing pages:** Solo hackathon build focused purely on technical depth and template extensibility.
 - **No self-hosted critical path:** GitHub + static hosting (Vercel / Cloudflare Pages) is the source of truth; Forgejo/homelab stays out of scope.
+- **Local first:** development, verification and the demo run on `pnpm bootstrap` + Kiro hooks (`REQ-DEV-01`). The hosted site is a one-time upload of the same prebuilt `dist-site/` (`pnpm build:site`); the hosts never build the repo.
 - **No extra monsters or rules beyond the two core apps + live 3rd app demo.**
 - **Kiro Crew is strictly optional** (hard 3-hour timebox cap; never blocks core submission).
 
@@ -27,6 +28,7 @@
 | `REQ-A11Y-01` | `prefers-reduced-motion`, <=3 flashes/s, keyboard nav, visible focus, ARIA | A11y Audit | `.kiro/specs/03-design-system/spec.md` | Wave 3 |
 | `REQ-PWR-01` | Custom Kiro Power (`specforge-power`) with `scaffold-domain` skill | Power Manifest Validation | `powers/specforge-power/plugin.json` | Wave 3 |
 | `REQ-SKEL-01` | Scaffold a functional 3rd domain app live in under 60 seconds (<50 ms shell + 1 rule) | Timed E2E Scaffold | `scripts/scaffold-cookie.mjs` | Wave 3 |
+| `REQ-DEV-01` | Local-first workflow: one command installs, builds and serves every app on the next free port; Kiro hooks rebuild and serve new or changed apps | Plan / lock / port tests | `scripts/dev.mjs`, `scripts/test/plan.test.mjs` | Wave 2 |
 
 ## 3. Dual Reference Applications (True Architectural Contrast)
 1. **App 1 (`app-1-vampire-spend-slayer`):**
@@ -65,10 +67,10 @@
 - **2:35–2:55:** `KIRO_USAGE.md` recap + MIT open-source repo & live URLs.
 
 ## 8. Submission Checklist
-- [ ] Public GitHub repository with commit history inside the hackathon window
-- [ ] Visible `LICENSE` (MIT) at repository root
-- [ ] `.kiro/` directory committed (steering, hooks, specs)
-- [ ] `KIRO_USAGE.md` documenting specs, steering, hooks, Power, and real `fast-check` findings
+- [x] Public GitHub repository with commit history inside the hackathon window (`Lohastur/Specforge`, commits Dec 2–3, 2026)
+- [x] Visible `LICENSE` (MIT) at repository root
+- [x] `.kiro/` directory committed (steering, hooks, specs)
+- [x] `KIRO_USAGE.md` documenting specs, steering, hooks, Power, and real `fast-check` findings
 - [ ] Live URLs tested in incognito mode (zero console errors, zero network data leaks)
-- [ ] Zero secrets or API keys committed
+- [x] Zero secrets or API keys committed
 - [ ] Social post with `#KiroweenHackathon26` (if participating in bonus)
