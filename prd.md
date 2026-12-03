@@ -22,7 +22,7 @@
 | `REQ-CORE-04` | Bounded, monotonic Haunt Score `[0, 100]` via exponential saturation | Prop 3 & 4: Bounds & Monotonicity | `packages/skeleton-core/test/engine.property.test.ts` | Wave 1 |
 | `REQ-CORE-05` | Synchronous SHA-256 cryptographic audit ledger chaining | Prop 5: Tamper-Evident Chain | `packages/skeleton-core/test/engine.property.test.ts` | Wave 1 |
 | `REQ-AUTO-01` | Auto-discovery via `import.meta.glob`; `PostFileCreate` hook generates property test | Auto-wiring & Test Gen | `.kiro/hooks/auto-wire-rule.json` | Wave 2 |
-| `REQ-PERF-01` | Evaluation latency under 100 ms measured & displayed via `performance.now()` | Latency HUD Assertion | `apps/*/src/components/LatencyBadge.tsx` | Wave 2 |
+| `REQ-PERF-01` | Evaluation latency under 100 ms measured & displayed via `performance.now()` | Latency HUD Assertion | `packages/skeleton-ui/src/LatencyBadge.tsx` | Wave 2 |
 | `REQ-PRIV-01` | Visible privacy guarantee ("100% in your browser — zero data uploaded") | Zero Network Calls | `packages/skeleton-ui/src/PrivacyBanner.tsx` | Wave 2 |
 | `REQ-A11Y-01` | `prefers-reduced-motion`, <=3 flashes/s, keyboard nav, visible focus, ARIA | A11y Audit | `.kiro/specs/03-design-system/spec.md` | Wave 3 |
 | `REQ-PWR-01` | Custom Kiro Power (`specforge-power`) with `scaffold-domain` skill | Power Manifest Validation | `powers/specforge-power/plugin.json` | Wave 3 |

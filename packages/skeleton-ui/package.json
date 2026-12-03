@@ -1,0 +1,28 @@
+{
+  "name": "@specforge/skeleton-ui",
+  "version": "0.1.0",
+  "description": "Accessible, themeable HUD primitives shared by every SpecForge domain app.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./vite": "./src/vite-csp.ts",
+    "./theme.css": "./src/theme.css"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@specforge/skeleton-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "react": "^19.3.1"
+  }
+}

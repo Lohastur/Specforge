@@ -1,0 +1,350 @@
+/*
+ * @specforge/skeleton-ui — shared HUD skeleton.
+ * Apps only override the custom properties below to put on their costume.
+ * Accent colours that fail 4.5:1 as body text are used for borders and
+ * graphics only; --accent-text is the AA-safe variant for text.
+ */
+:root {
+  --bg-canvas: #0b090c;
+  --surface-card: #161118;
+  --surface-raised: #1f1822;
+  --border-subtle: #3a2d3f;
+  --accent-primary: #e11d48;
+  --accent-text: #fb7185;
+  --accent-contrast: #ffffff;
+  --accent-alert: #f59e0b;
+  --ok: #4ade80;
+  --text-primary: #f8fafc;
+  --text-muted: #b4aab8;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius: 10px;
+  --focus-ring: 0 0 0 3px var(--bg-canvas), 0 0 0 5px var(--accent-text);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+code,
+pre,
+.sf-mono {
+  font-family: var(--font-mono);
+}
+
+a {
+  color: var(--accent-text);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+
+.sf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sf-skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  border-radius: var(--radius);
+}
+
+.sf-skip-link:focus {
+  top: 1rem;
+}
+
+/* ---------- Layout ---------- */
+
+.sf-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.sf-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sf-header h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  letter-spacing: 0.02em;
+}
+
+.sf-header p {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+}
+
+.sf-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  align-items: start;
+}
+
+.sf-panel {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+
+.sf-panel__title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-text);
+}
+
+.sf-muted {
+  color: var(--text-muted);
+}
+
+.sf-ok {
+  color: var(--ok);
+}
+
+.sf-alert {
+  color: var(--accent-alert);
+}
+
+/* ---------- Controls ---------- */
+
+.sf-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius);
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sf-button--ghost {
+  background: transparent;
+  color: var(--accent-text);
+}
+
+.sf-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sf-button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.sf-textarea,
+.sf-input,
+.sf-select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.sf-textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.sf-field {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
+}
+
+.sf-field label,
+.sf-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.sf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+/* ---------- Badges, chips, banner ---------- */
+
+.sf-privacy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--ok);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ok) 10%, var(--bg-canvas));
+}
+
+.sf-privacy__detail {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.sf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.sf-badge--ok {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.sf-badge--over {
+  border-color: var(--accent-alert);
+  color: var(--accent-alert);
+}
+
+.sf-badge--idle {
+  color: var(--text-muted);
+}
+
+.sf-badge__meta {
+  color: var(--text-muted);
+}
+
+.sf-chip {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--accent-primary);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Rule list ---------- */
+
+.sf-rule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.sf-rule-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.sf-rule-list__count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+/* ---------- Ledger ---------- */
+
+.sf-ledger {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 0.75rem 1.25rem;
+}
+
+.sf-ledger summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.sf-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+}
+
+.sf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.sf-table th,
+.sf-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sf-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* ---------- Motion safety (REQ-A11Y-01) ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
