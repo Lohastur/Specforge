@@ -1,5 +1,5 @@
 export interface PrivacyBannerProps {
-  readonly detail?: string;
+  readonly detail?: string | undefined;
 }
 
 /** Persistent REQ-PRIV-01 indicator. Rendered as a landmark so it is easy to find with a screen reader. */

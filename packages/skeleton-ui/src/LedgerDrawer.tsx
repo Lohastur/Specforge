@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 export interface LedgerDrawerProps {
   readonly ledger: readonly AuditEntry[];
   /** Only the most recent entries are listed; verification always covers the full chain. */
-  readonly maxVisible?: number;
+  readonly maxVisible?: number | undefined;
 }
 
 function short(hash: string): string {

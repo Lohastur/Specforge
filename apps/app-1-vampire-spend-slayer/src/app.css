@@ -1,0 +1,267 @@
+/* App 1 component styles. Colours come only from costume.css tokens. */
+
+body {
+  background:
+    radial-gradient(ellipse at top, color-mix(in srgb, var(--accent-primary) 12%, transparent), transparent 60%),
+    var(--bg-canvas);
+}
+
+.app-main {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.app-main:focus {
+  outline: none;
+}
+
+.app-side {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.app-footer {
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ---------- Dropzone ---------- */
+
+.dropzone__help {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.dropzone__file {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.dropzone__file::file-selector-button {
+  margin-right: 0.6rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dropzone__status {
+  min-height: 1.5em;
+  margin: 0.75rem 0 0;
+  color: var(--accent-alert);
+}
+
+.dropzone__warnings {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.dropzone__warnings summary {
+  cursor: pointer;
+}
+
+/* ---------- Blood-Splatter Gauge ---------- */
+
+.gauge__dial {
+  position: relative;
+}
+
+.gauge__dial svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.gauge__track {
+  fill: none;
+  stroke: var(--border-subtle);
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+
+.gauge__arc,
+.gauge__pulse {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+
+.gauge__dial--possessed .gauge__arc {
+  stroke: color-mix(in srgb, var(--accent-primary) 80%, #000);
+}
+
+.gauge__drop {
+  fill: var(--accent-primary);
+  opacity: 0.85;
+}
+
+.gauge__needle {
+  stroke: var(--text-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: all 600ms ease-out;
+}
+
+.gauge__hub {
+  fill: var(--text-primary);
+}
+
+/* One soft pulse (~250 ms). The flash limiter allows at most 3 per second. */
+.gauge__pulse {
+  stroke-width: 26;
+  opacity: 0;
+  animation: gauge-pulse 250ms ease-out 1;
+}
+
+@keyframes gauge-pulse {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.gauge__dial--static .gauge__needle {
+  transition: none;
+}
+
+.gauge__dial--static .gauge__pulse {
+  display: none;
+}
+
+.gauge__value {
+  display: grid;
+  justify-items: center;
+  margin: -0.5rem 0 0;
+}
+
+.gauge__number {
+  font-family: var(--font-mono);
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.gauge__band {
+  color: var(--accent-text);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- Slay Cards ---------- */
+
+.slay__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.slay__header .sf-panel__title {
+  margin: 0;
+}
+
+.slay__sort {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.slay__sort .sf-select {
+  width: auto;
+  font-family: var(--font-sans);
+}
+
+.slay__total {
+  margin: 0.75rem 0;
+}
+
+.slay__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.slay-card {
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-primary);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.slay-card--zombie {
+  border-left-color: var(--accent-alert);
+}
+
+.slay-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.slay-card__icon {
+  font-size: 1.4rem;
+}
+
+.slay-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.slay-card__drain {
+  margin: 0.5rem 0;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--accent-text);
+}
+
+.slay-card--zombie .slay-card__drain {
+  color: var(--accent-alert);
+}
+
+.slay-card__explanation {
+  margin: 0 0 0.75rem;
+}
+
+.slay-card__meta {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.slay-card__meta div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.5rem;
+}
+
+.slay-card__meta dt {
+  color: var(--text-muted);
+}
+
+.slay-card__meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.slay-card__record {
+  white-space: nowrap;
+}

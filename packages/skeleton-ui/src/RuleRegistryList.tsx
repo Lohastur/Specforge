@@ -2,7 +2,7 @@ import type { AnomalyFinding, AnomalyRule } from '@specforge/skeleton-core';
 
 export interface RuleRegistryListProps {
   readonly rules: readonly AnomalyRule[];
-  readonly findings?: readonly AnomalyFinding[];
+  readonly findings?: readonly AnomalyFinding[] | undefined;
 }
 
 /** Lists the rule-*.ts plugins found by import.meta.glob, with how many findings each produced. */

@@ -1,8 +1,8 @@
 export interface LatencyBadgeProps {
   /** Engine time in ms from `performance.now()`, or null before the first run. */
   readonly elapsedMs: number | null;
-  readonly budgetMs?: number;
-  readonly recordCount?: number;
+  readonly budgetMs?: number | undefined;
+  readonly recordCount?: number | undefined;
 }
 
 export function formatMs(ms: number): string {

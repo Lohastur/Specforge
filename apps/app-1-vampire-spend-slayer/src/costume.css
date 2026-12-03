@@ -1,0 +1,14 @@
+/* App 1 costume: Crimson / Obsidian Gothic Ledger (spec 03 design tokens). */
+:root {
+  --bg-canvas: #0b090c;
+  --surface-card: #161118;
+  --surface-raised: #1f1822;
+  --border-subtle: #3a2d3f;
+  --accent-primary: #e11d48;
+  --accent-text: #fb7185;
+  --accent-contrast: #ffffff;
+  --accent-alert: #f59e0b;
+  --ok: #4ade80;
+  --text-primary: #f8fafc;
+  --text-muted: #b4aab8;
+}
