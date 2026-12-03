@@ -11,11 +11,11 @@
 
 | # | Step | Who | Time |
 | ---: | :--- | :--- | ---: |
-| 1 | Upload `dist-site/` and get the live URL (section 4) | you log in, Kiro deploys | 10 min |
+| 1 | ~~Upload `dist-site/` and get the live URL (section 4)~~ Done: https://specforge-skeleton.vercel.app | | |
 | 2 | Test the live URL in an incognito window: both fixtures, DevTools Network shows nothing outbound | you | 5 min |
 | 3 | Record the video (section 3) | you | 30–45 min |
 | 4 | Upload the video to YouTube or Vimeo (public or unlisted) | you | 10 min |
-| 5 | Put the live and video URLs in the README, push | Kiro | 2 min |
+| 5 | Commit app-3, redeploy with three apps, put the video URL in the README, push | Kiro | 5 min |
 | 6 | Fill in the Devpost form with section 2 | you | 15 min |
 | 7 | Optional: social post with `#KiroweenHackathon26` | you | 5 min |
 
@@ -29,7 +29,7 @@
 
 **Links:**
 - Repository: https://github.com/Lohastur/Specforge
-- Live site: `<LIVE_URL>`
+- Live site: https://specforge-skeleton.vercel.app
 - Video: `<VIDEO_URL>`
 
 ### Inspiration
@@ -139,18 +139,21 @@ Slug:    app-3-banshee-ci-flakiness
 Expected result: Haunt Score 59, 3 findings (`e2e-checkout`, `api-contract`, `ui-snapshot`), total weight 45.
 
 ### After recording
-- **Keep app-3:** commit `apps/app-3-banshee-ci-flakiness` and run `pnpm build:site`, then redeploy so the live site has three apps.
-- **Or discard it:** `rm -rf apps/app-3-banshee-ci-flakiness && pnpm apps:sync`.
+Keep app-3 (decided): commit `apps/app-3-banshee-ci-flakiness` and run `pnpm build:site`, then redeploy (section 4) so the live site has three apps.
 
 ## 4. Live deploy (one-time upload)
 The hosts only receive prebuilt files, so they never need pnpm 12 or Node 26.
 
 ```bash
 pnpm build:site                      # builds, assembles dist-site/, checks it in headless Chromium
-npx vercel login                     # once, interactive
-npx vercel deploy dist-site --prod --yes
-# backup: npx wrangler login && npx wrangler pages deploy dist-site --project-name specforge-skeleton
+pnpm dlx vercel login                # once, interactive
+pnpm dlx vercel deploy dist-site --project specforge-skeleton --create-if-missing --prod --yes
+# backup: pnpm dlx wrangler login && pnpm dlx wrangler pages deploy dist-site --project-name specforge-skeleton
 ```
+
+Use `pnpm dlx`, not `npx`: inside the repo npm refuses to run (`EBADDEVENGINES`) because `package.json` pins pnpm through `devEngines`.
+
+Deployed on Dec 3, 2026: **https://specforge-skeleton.vercel.app** (Vercel project `specforge-skeleton`). The production check ran in headless Chromium with a fresh profile: landing page, both apps under their sub-paths, both fixtures, 0 console errors, 0 CSP violations, 0 outbound requests; engine 3.5 ms (app 1) and 0.3 ms (app 2).
 
 `dist-site/vercel.json` and `dist-site/_headers` set the CSP (`connect-src 'none'`, `frame-ancestors 'none'`), `nosniff`, `no-referrer` and the permissions policy. App URLs end with `/`; for example, `<LIVE_URL>/app-1-vampire-spend-slayer/`.
 
@@ -158,8 +161,9 @@ npx vercel deploy dist-site --prod --yes
 - [x] Public repo with commits inside the Submission Period; MIT `LICENSE`; `.kiro/` committed
 - [x] `CI=true pnpm test` (237), `pnpm typecheck`, `pnpm build`, `pnpm smoke:browser`, `pnpm a11y`, `pnpm smoke:template`, `pnpm build:site` all green (Dec 3, 18:05 Bogotá)
 - [x] No secrets tracked
-- [ ] Live URL tested in incognito
+- [x] Live URL tested in a fresh headless profile (both fixtures, 0 errors, 0 outbound); a quick look in your own incognito window is still worth it
 - [ ] Video under 3 minutes, public link
-- [ ] README updated with live and video links
+- [x] README has the live link
+- [ ] README has the video link
 - [ ] Devpost form submitted before Dec 4, 17:00 Bogotá
 - [ ] Optional: Kiro IDE hook screenshots (`docs/evidence/hook-verification.md`); social post

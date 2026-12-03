@@ -214,7 +214,7 @@ async function main(argv) {
     }
     console.log(`✓ site check: landing + ${apps.length} apps load under their sub-paths, fixtures run, 0 errors, 0 outbound requests`);
   }
-  console.log('Deploy: vercel deploy dist-site --prod --yes   (backup: wrangler pages deploy dist-site --project-name specforge-skeleton)');
+  console.log('Deploy: pnpm dlx vercel deploy dist-site --project specforge-skeleton --prod --yes   (backup: pnpm dlx wrangler pages deploy dist-site --project-name specforge-skeleton)');
   return 0;
 }
 

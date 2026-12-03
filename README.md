@@ -8,7 +8,7 @@ An explainable, LLM-free anomaly detection engine that runs **100% in your brows
 | 👻 **Poltergeist Telemetry** (`apps/app-2-poltergeist-telemetry`) | Replayed JSONL webhook/heartbeat/payload stream | Ectoplasm ECG | Markdown incident post-mortem with the SHA-256 chain |
 | 😱 **Banshee CI Flakiness** (scaffolded live in the demo) | CI run JSONL | Haunt Score meter | Flaky job findings |
 
-**Live:** _URL added after the upload_ · **Video:** _link added after recording_ · **License:** MIT · Built with Kiro for Kiroween 2026 (Skeleton Crew), see [KIRO_USAGE.md](KIRO_USAGE.md) and [docs/SUBMISSION.md](docs/SUBMISSION.md).
+**Live:** https://specforge-skeleton.vercel.app · **Video:** _link added after recording_ · **License:** MIT · Built with Kiro for Kiroween 2026 (Skeleton Crew), see [KIRO_USAGE.md](KIRO_USAGE.md) and [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
 ## Quick start (local first)
 Requirements: Node 22.18+ (developed on Node 26) and pnpm 12. Run `corepack enable` and the pinned pnpm is used.

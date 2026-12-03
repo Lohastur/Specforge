@@ -71,6 +71,6 @@
 - [x] Visible `LICENSE` (MIT) at repository root
 - [x] `.kiro/` directory committed (steering, hooks, specs)
 - [x] `KIRO_USAGE.md` documenting specs, steering, hooks, Power, and real `fast-check` findings
-- [ ] Live URLs tested in incognito mode (zero console errors, zero network data leaks)
+- [x] Live URLs tested (https://specforge-skeleton.vercel.app, fresh browser profile: zero console errors, zero outbound requests)
 - [x] Zero secrets or API keys committed
 - [ ] Social post with `#KiroweenHackathon26` (if participating in bonus)

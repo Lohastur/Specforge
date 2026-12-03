@@ -19,7 +19,7 @@ Deadline: **Dec 4, 2026, 2:00 PM PT** (17:00 Bogotá / 22:00 UTC), per the offic
 
 ## Live deploy
 - [x] `node scripts/build-site.mjs` assembles `dist-site/` with a landing page and one folder per app.
-- [ ] Deployed to Vercel (backup: Cloudflare Pages); every URL tested in an incognito window.
+- [x] Deployed to Vercel: https://specforge-skeleton.vercel.app (checked in a fresh headless profile: both fixtures, 0 errors, 0 outbound).
 
 ## Evidence
 - [x] `KIRO_USAGE.md`: specs, steering before/after, hooks, the Power, real fast-check findings.

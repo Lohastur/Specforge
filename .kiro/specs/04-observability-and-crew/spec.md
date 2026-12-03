@@ -29,4 +29,4 @@ To avoid Python dependencies and Jinja2 `{{ }}` syntax collisions with React/TSX
 
 ## 5. Deploy notes (local first)
 - `pnpm build:site` builds every app and writes `dist-site/` with a landing page, one folder per app (relative assets), and `vercel.json` / `_headers` carrying the CSP (`connect-src 'none'`, `frame-ancestors 'none'`) plus hardening headers. `--check` serves it like the hosts and runs every fixture under its sub-path.
-- Upload: `vercel deploy dist-site --prod --yes` (backup: `wrangler pages deploy dist-site --project-name specforge-skeleton`). The hosts serve the prebuilt files and never build the repo, so the pnpm 12 / Node 26 toolchain is not needed on them.
+- Upload: `pnpm dlx vercel deploy dist-site --project specforge-skeleton --prod --yes` (backup: `pnpm dlx wrangler pages deploy dist-site --project-name specforge-skeleton`). Live: https://specforge-skeleton.vercel.app The hosts serve the prebuilt files and never build the repo, so the pnpm 12 / Node 26 toolchain is not needed on them.
