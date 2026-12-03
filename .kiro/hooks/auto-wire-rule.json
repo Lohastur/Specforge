@@ -1,13 +1,15 @@
 {
-  "name": "Auto-Generate Property Test on New Rule",
-  "description": "Generates a fast-check property test file whenever a new rule-*.ts file is created.",
-  "version": "1",
-  "when": {
-    "type": "fileCreated",
-    "patterns": ["**/src/rules/rule-*.ts"]
-  },
-  "then": {
-    "type": "askAgent",
-    "prompt": "A new rule file was created. Create a corresponding fast-check property test in the sibling test/ folder using seed 20261031 that verifies order invariance, determinism, and bounded integer weight output. Do not modify any index.ts barrel files because rules are auto-discovered via import.meta.glob."
-  }
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Generate property test for new rule",
+      "trigger": "PostFileCreate",
+      "description": "When a new domain rule file is created, the agent writes its sibling fast-check property test. Rules are auto-discovered via import.meta.glob, so nothing else needs wiring.",
+      "matcher": "(^|/)apps/[^/]+/src/rules/rule-[^/]+\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A new domain rule file matching apps/<app>/src/rules/rule-*.ts was just created. Write its fast-check property test now:\n1. Path: apps/<app>/test/rules/<rule-file-name>.property.test.ts (same base name as the rule, e.g. rule-flaky-retry.ts -> test/rules/rule-flaky-retry.property.test.ts). If that file already exists, leave it alone and stop.\n2. Import the rule's exported `rule` (or its default export), plus `evaluate` and `createFixedClock` from '@specforge/skeleton-core'. Use `{ numRuns: 500, seed: 20261031 }` for every fc.assert.\n3. Reuse generators from apps/<app>/test/arbitraries.ts when it exists. Otherwise define local arbitraries that produce NormalizedRecord values with the `source` and payload fields this rule reads, using small id and timestamp pools so ties and duplicates are common, plus some junk records the rule must ignore.\n4. Properties: (a) every finding's severityWeight is a non-negative integer; (b) order invariance: evaluate an array and an fc.shuffledSubarray permutation of it through `evaluate` and assert.deepStrictEqual the findings; (c) determinism: two runs with fresh createFixedClock(0) are deepStrictEqual, including auditEntry.hash. Then add 2-3 hand-written examples at the rule's documented thresholds (just below, at, just above).\n5. Do not edit registry.ts, any index.ts barrel, or the rule file: rules are discovered by import.meta.glob.\n6. The verify-on-write hook runs the tests after you save. If they fail, fix the test only when the test is wrong; if the rule is wrong, say so instead of weakening the test."
+      }
+    }
+  ]
 }

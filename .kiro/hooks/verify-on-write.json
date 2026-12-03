@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Test and rebuild after file writes",
+      "trigger": "PostToolUse",
+      "description": "After the agent writes or edits a file: run the vitest suites of the touched package and its dependents (0 credits), then rebuild and re-serve the affected apps. Failing tests block the rebuild and are reported to the agent.",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node scripts/dev.mjs verify",
+        "timeout": 300
+      },
+      "timeout": 300
+    }
+  ]
+}

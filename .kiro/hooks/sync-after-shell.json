@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Sync apps after shell commands",
+      "trigger": "PostToolUse",
+      "description": "After any shell command (e.g. scaffold-cookie.mjs creating a new app): install, build and serve anything new or stale. Silent no-op (~40 ms) when nothing changed.",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node scripts/dev.mjs sync --quiet",
+        "timeout": 300
+      },
+      "timeout": 300
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Bootstrap and serve all apps",
+      "trigger": "SessionStart",
+      "description": "At session start: install dependencies if the lockfile or a package.json changed, build stale apps, serve every app with vite preview on the next free port, and print the URL table into the agent context.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/dev.mjs bootstrap",
+        "timeout": 600
+      },
+      "timeout": 600
+    }
+  ]
+}
