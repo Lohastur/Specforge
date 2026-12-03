@@ -18,7 +18,8 @@
     "verify": "node scripts/dev.mjs verify",
     "smoke:browser": "node scripts/smoke-browser.mjs",
     "smoke:template": "node scripts/smoke-template.mjs",
-    "scaffold": "node scripts/scaffold-cookie.mjs"
+    "scaffold": "node scripts/scaffold-cookie.mjs",
+    "a11y": "node scripts/a11y-check.mjs"
   },
   "keywords": [],
   "author": "",

@@ -14,7 +14,7 @@
       "__COOKIE_ACCENT_COLOR__": "accent_color"
     },
     "derived_tokens": {
-      "__COOKIE_ACCENT_TEXT__": "accent_color lightened until it reaches 4.5:1 on the card surface",
+      "__COOKIE_ACCENT_TEXT__": "accent_color lightened until it reaches 4.5:1 on the card and raised surfaces",
       "__COOKIE_ACCENT_CONTRAST__": "white or near-black, whichever reads better on accent_color",
       "__COOKIE_MONSTER_EMOJI__": "emoji for monster_class"
     }

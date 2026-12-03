@@ -20,8 +20,18 @@
 - `LatencyBadge.tsx` — Displays `performance.now()` execution time in ms.
 - `LedgerDrawer.tsx` — Inspectable SHA-256 hash chain with verification status indicator.
 - `RuleRegistryList.tsx` — Auto-populated list of discovered `rule-*.ts` plugins.
+- `HauntScoreMeter.tsx` / `FindingsList.tsx` — generic score meter and findings list used by scaffolded domain apps.
+- `flashLimiter.ts` — `createFlashLimiter()`: every flash, pulse or glow goes through it (at most 3 per second, property-tested).
+- `theme.css` — shared skeleton (layout, buttons, focus ring, badges, reduced-motion override); each app only overrides tokens in `src/costume.css`.
+
+### 3.1 Token additions (implemented)
+- `--accent-text`: the AA-safe text variant of the accent (App 1 `#fb7185`, App 2 `#4ade80`, generated apps derived by `scaffold-cookie.mjs`).
+- `--accent-contrast`: text on accent-filled buttons (App 1 white, App 2 `#052e16`).
+- `--surface-raised`, `--border-subtle`, `--text-muted`, `--ok`.
+- `JetBrains Mono` is used when installed locally. The CSP forbids web fonts, so the stack falls back to `ui-monospace`.
 
 ## 4. Wave 3 Tasks
-- [ ] Build `@specforge/skeleton-ui` shared primitives and CSS variable themes.
-- [ ] Enforce `@media (prefers-reduced-motion: reduce)` across all animations.
-- [ ] Run keyboard-only navigation pass and contrast check across both apps.
+- [x] Build `@specforge/skeleton-ui` shared primitives and CSS variable themes.
+- [x] Enforce `@media (prefers-reduced-motion: reduce)` across all animations (`pnpm a11y` asserts no running animations under reduced motion).
+- [x] Run keyboard-only navigation pass and contrast check across both apps (`pnpm a11y`, `scripts/test/contrast.test.mjs`; report in `docs/evidence/a11y-audit.md`).
+- [ ] Manual: Lighthouse accessibility ≥ 95 and an Orca spot check per app (user).

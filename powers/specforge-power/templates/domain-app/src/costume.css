@@ -5,7 +5,7 @@
   --surface-raised: #1d1727;
   --border-subtle: #352b45;
   --accent-primary: __COOKIE_ACCENT_COLOR__;
-  /* Derived so accent text reaches 4.5:1 on --surface-card. */
+  /* Derived so accent text reaches 4.5:1 on --surface-card and --surface-raised. */
   --accent-text: __COOKIE_ACCENT_TEXT__;
   /* Derived: whichever of white / near-black reads better on the accent. */
   --accent-contrast: __COOKIE_ACCENT_CONTRAST__;

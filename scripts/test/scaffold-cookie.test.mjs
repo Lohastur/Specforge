@@ -59,12 +59,13 @@ describe('scaffold-cookie.mjs (REQ-SKEL-01)', () => {
         const accent = `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
         const t = buildTokens({ slug: 'app-9-x', title: 'X', monster: 'ghost', accent });
         expect(contrastRatio(t.__COOKIE_ACCENT_TEXT__, '#15111c')).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(t.__COOKIE_ACCENT_TEXT__, '#1d1727')).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(t.__COOKIE_ACCENT_CONTRAST__, accent)).toBeGreaterThanOrEqual(4.5);
       }),
       { numRuns: 500, seed: 20261031 },
     );
     expect(buildTokens({ slug: 'app-9-x', title: 'X', monster: 'banshee', accent: '#A855F7' })).toMatchObject({
-      __COOKIE_ACCENT_TEXT__: '#a855f7',
+      __COOKIE_ACCENT_TEXT__: '#ac5ef7',
       __COOKIE_MONSTER_EMOJI__: '😱',
     });
   });

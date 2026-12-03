@@ -23,7 +23,9 @@ import { ROOT, listWorkspacePackages } from './lib/workspace.mjs';
 
 export const POWER_DIR = join(ROOT, 'powers', 'specforge-power');
 export const DEFAULT_TEMPLATE = join(POWER_DIR, 'templates', 'domain-app');
-const SURFACE_CARD = '#15111c'; // must match templates/domain-app/src/costume.css
+// Must match templates/domain-app/src/costume.css. Accent text is derived against the lighter surface,
+// which guarantees AA on both (lighter text only gains contrast on the darker one).
+export const TEMPLATE_SURFACES = { card: '#15111c', raised: '#1d1727' };
 const TEXT_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.js', '.mjs', '.json', '.jsonl', '.html', '.css', '.md', '.txt', '.svg']);
 const MAX_FIXTURE_BYTES = 1_000_000;
 
@@ -80,7 +82,7 @@ export function buildTokens({ slug, title, monster, accent }) {
     __COOKIE_APP_TITLE__: title,
     __COOKIE_MONSTER_CLASS__: monster,
     __COOKIE_ACCENT_COLOR__: accentHex,
-    __COOKIE_ACCENT_TEXT__: readableOn(accentHex, SURFACE_CARD, 4.5),
+    __COOKIE_ACCENT_TEXT__: readableOn(accentHex, TEMPLATE_SURFACES.raised, 4.5),
     __COOKIE_ACCENT_CONTRAST__: textOn(accentHex),
     __COOKIE_MONSTER_EMOJI__: emoji,
     __COOKIE_MONSTER_EMOJI_URI__: encodeURIComponent(emoji),
