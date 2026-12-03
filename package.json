@@ -6,9 +6,16 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "pnpm -r --if-present test",
+    "test": "pnpm -r --if-present test && pnpm run test:scripts",
+    "test:scripts": "vitest run --config scripts/vitest.config.mjs",
     "typecheck": "pnpm -r --if-present typecheck",
-    "build": "pnpm -r --if-present build"
+    "build": "pnpm -r --if-present build",
+    "bootstrap": "node scripts/dev.mjs bootstrap",
+    "apps:sync": "node scripts/dev.mjs sync",
+    "apps:status": "node scripts/dev.mjs status",
+    "apps:start": "node scripts/dev.mjs start",
+    "apps:stop": "node scripts/dev.mjs stop",
+    "verify": "node scripts/dev.mjs verify"
   },
   "keywords": [],
   "author": "",
