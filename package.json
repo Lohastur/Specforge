@@ -19,7 +19,8 @@
     "smoke:browser": "node scripts/smoke-browser.mjs",
     "smoke:template": "node scripts/smoke-template.mjs",
     "scaffold": "node scripts/scaffold-cookie.mjs",
-    "a11y": "node scripts/a11y-check.mjs"
+    "a11y": "node scripts/a11y-check.mjs",
+    "build:site": "node scripts/build-site.mjs --check"
   },
   "keywords": [],
   "author": "",
