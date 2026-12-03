@@ -1,0 +1,10 @@
+[
+  { "id": "seat-01", "reportedAt": "2026-11-30", "vendor": "Peloton App", "activeSeats": 1, "daysSinceLastLogin": 75 },
+  { "id": "seat-02", "reportedAt": "2026-11-30", "vendor": "Canva Pro", "activeSeats": 0, "daysSinceLastLogin": 41 },
+  { "id": "seat-03", "reportedAt": "2026-11-30", "vendor": "Duolingo Max", "activeSeats": 1, "daysSinceLastLogin": 60 },
+  { "id": "seat-04", "reportedAt": "2026-11-30", "vendor": "Spotify Family", "activeSeats": 4, "daysSinceLastLogin": 0 },
+  { "id": "seat-05", "reportedAt": "2026-11-30", "vendor": "Adobe Express", "activeSeats": 0, "daysSinceLastLogin": 33 },
+  { "id": "seat-06", "reportedAt": "2026-11-30", "vendor": "GitHub", "activeSeats": 6, "daysSinceLastLogin": 0 },
+  { "id": "seat-07", "reportedAt": "2026-11-30", "vendor": "Disney+", "activeSeats": 2, "daysSinceLastLogin": 3 },
+  { "id": "seat-08", "reportedAt": "2026-11-30", "vendor": "Notion" }
+]

@@ -1,0 +1,52 @@
+Transaction ID,Posted Date,Merchant,Category,Amount,Memo,Plan Upgrade
+TXN-80551,2026-11-27 10:42,Best Buy,Electronics,"-$1,249.00",Black Friday laptop,
+TXN-80550,27/11/2026,Trader Joe's,Groceries,-54.10,Card purchase,
+TXN-80549,2026-11-26,Whole Foods Market,Groceries,-126.73,Card purchase,
+TXN-80548,2026-11-25,Duolingo Max,Subscriptions,-6.99,Monthly plan,no
+TXN-80547,2026-11-22 20:15,"Joe's Pizza, Downtown",Dining,-38.40,"Dinner, team",
+TXN-80546,2026-11-21,Hulu,Subscriptions,-10.50,Monthly plan,no
+TXN-80545,2026-11-18,Canva Pro,Subscriptions,-14.99,Monthly plan,no
+TXN-80544,2026-11-15,Dropbox Plus,Subscriptions,-12.99,Monthly plan,no
+TXN-80543,2026-11-12,Amazon Prime,Subscriptions,-14.99,Membership,no
+TXN-80542,2026-11-09,Spotify Family,Subscriptions,-19.99,Monthly plan,no
+TXN-80541,2026-11-07,Disney+,Subscriptions,-9.99,Monthly plan,no
+TXN-80540,2026-11-03,GitHub,Software,-21.00,Team plan,no
+TXN-80539,2026-11-02,Peloton App,Fitness,-12.99,Monthly plan,no
+TXN-80538,2026-10-28,Adobe Express,Software,-9.99,First month,no
+TXN-80537,2026-10-25,Duolingo Max,Subscriptions,-6.99,Monthly plan,no
+TXN-80536,2026-10-21,Hulu,Subscriptions,-10.50,Monthly plan,no
+TXN-80535,2026-10-19 07:05,Delta Air Lines,Travel,-412.60,BOG-JFK,
+TXN-80534,2026-10-18,Canva Pro,Subscriptions,-14.99,Monthly plan,no
+TXN-80533,2026-10-15,Dropbox Plus,Subscriptions,-11.99,Monthly plan,no
+TXN-80532,2026-10-14 18:30,Shell,Fuel,(45.20),Card purchase,
+TXN-80531,2026-10-12 11:52,Amazon Prime,Subscriptions,-14.99,Membership,no
+TXN-80530,2026-10-12 09:14,Amazon Prime,Subscriptions,-14.99,Membership,no
+TXN-80529,2026-10-10,Lyft,Transport,N/A,Pending,
+TXN-80528,2026-10-09,Spotify Family,Subscriptions,-19.99,Monthly plan,no
+TXN-80527,2026-10-07,Disney+,Subscriptions,-9.99,Monthly plan,no
+TXN-80526,2026-10-03 09:00,Uber One,Subscriptions,-9.99,Membership,no
+TXN-80525,2026-10-03,GitHub,Software,-21.00,Upgrade to Team plan,yes
+TXN-80524,2026-10-02,Peloton App,Fitness,-12.99,Monthly plan,no
+TXN-80523,2026-10-01 08:00,Uber One,Subscriptions,-9.99,Membership,no
+TXN-80522,2026-09-25,Duolingo Max,Subscriptions,-6.99,Monthly plan,no
+TXN-80521,2026-09-21,Hulu,Subscriptions,-10.00,Monthly plan,no
+TXN-80520,2026-09-20,Target,Shopping,-58.12,Card purchase,
+TXN-80519,2026-09-18,Canva Pro,Subscriptions,-14.99,Monthly plan,no
+TXN-80518,2026-09-15,Dropbox Plus,Subscriptions,-11.99,Monthly plan,no
+TXN-80517,2026-09-12,Amazon Prime,Subscriptions,-14.99,Membership,no
+TXN-80516,2026-09-11,,Unknown,-20.00,ATM fee?,
+TXN-80515,2026-09-09,Spotify Family,Subscriptions,-19.99,Monthly plan,no
+TXN-80514,2026-09-07,Disney+,Subscriptions,-7.99,Monthly plan,no
+TXN-80513,2026-09-03,GitHub,Software,-4.00,Pro plan,no
+TXN-80512,2026-09-02,Peloton App,Fitness,-12.99,Monthly plan,no
+TXN-80511,2026-08-29,Starbucks,Dining,-6.45,Card purchase,
+TXN-80510,2026-08-25,Duolingo Max,Subscriptions,-6.99,Monthly plan,no
+TXN-80509,2026-08-21,Hulu,Subscriptions,-10.00,Monthly plan,no
+TXN-80508,2026-08-18,Canva Pro,Subscriptions,-14.99,Monthly plan,no
+TXN-80507,2026-08-15,DROPBOX PLUS,Subscriptions,-11.99,Monthly plan,no
+TXN-80506,2026-08-14,CVS Pharmacy,Health,-23.18,Card purchase,
+TXN-80505,2026-08-12,Amazon Prime,Subscriptions,-14.99,Membership,no
+TXN-80504,2026-08-09,Spotify Family,Subscriptions,-19.99,Monthly plan,no
+TXN-80503,2026-08-07,Disney+,Subscriptions,-7.99,Monthly plan,no
+TXN-80502,2026-08-03,GitHub,Software,-4.00,Pro plan,no
+TXN-80501,2026-08-02,Peloton App,Fitness,-12.99,Monthly plan,no
