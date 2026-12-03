@@ -1,0 +1,14 @@
+/* App 2 costume: Phosphor Green / CRT Void (spec 03 design tokens). */
+:root {
+  --bg-canvas: #060d0a;
+  --surface-card: #0d1914;
+  --surface-raised: #12231b;
+  --border-subtle: #1f3a2c;
+  --accent-primary: #4ade80;
+  --accent-text: #4ade80;
+  --accent-contrast: #052e16;
+  --accent-alert: #f43f5e;
+  --ok: #4ade80;
+  --text-primary: #ecfdf5;
+  --text-muted: #9cb8a9;
+}

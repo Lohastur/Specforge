@@ -92,7 +92,7 @@ body {
 }
 
 .gauge__dial--possessed .gauge__arc {
-  stroke: color-mix(in srgb, var(--accent-primary) 80%, #000);
+  stroke: color-mix(in srgb, var(--accent-primary) 80%, var(--bg-canvas));
 }
 
 .gauge__drop {

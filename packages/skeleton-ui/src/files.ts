@@ -5,7 +5,8 @@ export function downloadText(filename: string, text: string, mime = 'text/plain'
   link.href = url;
   link.download = filename;
   link.click();
-  URL.revokeObjectURL(url);
+  // Revoking synchronously can cancel the download in some browsers.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export async function copyText(text: string): Promise<boolean> {
