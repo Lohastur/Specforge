@@ -1,0 +1,28 @@
+{
+  "name": "__COOKIE_APP_SLUG__",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "__COOKIE_APP_TITLE__: a SpecForge domain app (monster class: __COOKIE_MONSTER_CLASS__).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@specforge/skeleton-core": "workspace:*",
+    "@specforge/skeleton-ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "specforge": {
+    "monsterClass": "__COOKIE_MONSTER_CLASS__",
+    "smoke": {
+      "click": "Load sample",
+      "waitFor": "Audit ledger · 1 entry"
+    }
+  }
+}

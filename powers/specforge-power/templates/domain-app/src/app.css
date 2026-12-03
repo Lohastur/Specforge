@@ -1,0 +1,42 @@
+/* Component styles for __COOKIE_APP_TITLE__. Colours come only from costume.css tokens. */
+
+body {
+  background:
+    radial-gradient(ellipse at top, color-mix(in srgb, var(--accent-primary) 12%, transparent), transparent 60%),
+    var(--bg-canvas);
+}
+
+.app-main {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.app-main:focus {
+  outline: none;
+}
+
+.app-side {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.app-footer {
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.events__help {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.events__text {
+  min-height: 12rem;
+  font-size: 0.75rem;
+}
+
+.events__status {
+  min-height: 1.5em;
+  margin: 0.75rem 0 0;
+  color: var(--accent-alert);
+}

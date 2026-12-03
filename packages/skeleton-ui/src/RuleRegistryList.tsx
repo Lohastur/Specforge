@@ -15,6 +15,11 @@ export function RuleRegistryList({ rules, findings = [] }: RuleRegistryListProps
       <h2 id="sf-rules-heading" className="sf-panel__title">
         Auto-discovered rules ({rules.length})
       </h2>
+      {rules.length === 0 && (
+        <p className="sf-muted">
+          0 rules discovered. Add <code>src/rules/rule-*.ts</code> to start hunting.
+        </p>
+      )}
       <ul className="sf-rule-list">
         {rules.map((rule) => (
           <li key={rule.id}>

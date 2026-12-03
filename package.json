@@ -16,7 +16,9 @@
     "apps:start": "node scripts/dev.mjs start",
     "apps:stop": "node scripts/dev.mjs stop",
     "verify": "node scripts/dev.mjs verify",
-    "smoke:browser": "node scripts/smoke-browser.mjs"
+    "smoke:browser": "node scripts/smoke-browser.mjs",
+    "smoke:template": "node scripts/smoke-template.mjs",
+    "scaffold": "node scripts/scaffold-cookie.mjs"
   },
   "keywords": [],
   "author": "",

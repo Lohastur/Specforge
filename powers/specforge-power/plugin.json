@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "specforge-power",
+  "version": "1.0.0",
+  "description": "Scaffold a new explainable, LLM-free anomaly-detection domain app on the SpecForge Chaos Skeleton in under 60 seconds: a zero-credit Node cookiecutter generates the shell, you write one rule, and hooks test, build and serve it locally.",
+  "author": {
+    "name": "Pablo Reyes",
+    "url": "https://github.com/Lohastur"
+  },
+  "keywords": [
+    "scaffold domain",
+    "new domain app",
+    "skeleton crew",
+    "specforge",
+    "anomaly rule",
+    "haunt score",
+    "scaffold-domain",
+    "banshee",
+    "domain app",
+    "fast-check rule"
+  ],
+  "homepage": "https://github.com/Lohastur/Specforge#readme",
+  "repository": "https://github.com/Lohastur/Specforge",
+  "license": "MIT"
+}

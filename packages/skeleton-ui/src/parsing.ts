@@ -82,3 +82,42 @@ export function parseJsonlRecords(text: string, { toRecord }: JsonlOptions): Par
   }
   return { records, warnings };
 }
+
+const EVENT_ID_KEYS = ['id', 'eventid', 'runid', 'uuid'];
+const EVENT_TIME_KEYS = ['ts', 'timestamp', 'time', 'at', 'occurredat', 'startedat'];
+const EVENT_SOURCE_KEYS = ['type', 'source', 'kind'];
+
+function takeField(obj: Record<string, unknown>, aliases: readonly string[]): [string, unknown] | undefined {
+  for (const alias of aliases) {
+    for (const [key, value] of Object.entries(obj)) if (normalizeKey(key) === alias) return [key, value];
+  }
+  return undefined;
+}
+
+/**
+ * Generic JSONL for new domain apps: every line is one event with an id, a
+ * timestamp and a type. The type becomes `source`; all other fields become the
+ * payload unchanged, so rules read exactly what the producer wrote.
+ */
+export function parseEventJsonl(text: string, defaultSource = 'event'): ParseResult {
+  return parseJsonlRecords(text, {
+    toRecord(obj, line) {
+      const time = takeField(obj, EVENT_TIME_KEYS);
+      const timestamp = parseTimestamp(time?.[1]);
+      if (timestamp === undefined) return 'Missing or unrecognised timestamp (ts); line skipped';
+      const id = takeField(obj, EVENT_ID_KEYS);
+      const source = takeField(obj, EVENT_SOURCE_KEYS);
+      const payload: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(obj)) {
+        if (key !== time?.[0] && key !== id?.[0] && key !== source?.[0]) payload[key] = value;
+      }
+      const idValue = id?.[1];
+      return {
+        id: typeof idValue === 'string' && idValue.trim() !== '' ? idValue.trim() : typeof idValue === 'number' && Number.isFinite(idValue) ? String(idValue) : `line-${line}`,
+        timestamp,
+        source: typeof source?.[1] === 'string' && source[1].trim() !== '' ? source[1].trim() : defaultSource,
+        payload,
+      };
+    },
+  });
+}

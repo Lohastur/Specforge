@@ -1,0 +1,5 @@
+{"id":"evt-01","ts":"2026-10-31T23:00:00Z","type":"event","name":"login","user":"u-1","ok":true}
+{"id":"evt-02","ts":"2026-10-31T23:01:00Z","type":"event","name":"login","user":"u-2","ok":true}
+{"id":"evt-03","ts":"2026-10-31T23:02:00Z","type":"event","name":"login","user":"u-1","ok":false}
+{"id":"evt-04","ts":"2026-10-31T23:03:00Z","type":"event","name":"logout","user":"u-2","ok":true}
+{"id":"evt-05","ts":"2026-10-31T23:04:00Z","type":"event","name":"login","user":"u-3","ok":true}

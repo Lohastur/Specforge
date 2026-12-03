@@ -1,0 +1,22 @@
+{
+  "app_slug": "app-3-banshee-ci-flakiness",
+  "app_title": "Banshee CI Flakiness",
+  "monster_class": "banshee",
+  "accent_color": "#A855F7",
+  "_specforge": {
+    "template": "templates/domain-app",
+    "target": "apps/{{ app_slug }}",
+    "note": "Instantiated by scripts/scaffold-cookie.mjs (Node, zero dependencies), not by Python cookiecutter. Template files use TSX-safe __COOKIE_*__ tokens instead of Jinja2 {{ }} so JSX like style={{ ... }} is never touched.",
+    "tokens": {
+      "__COOKIE_APP_SLUG__": "app_slug",
+      "__COOKIE_APP_TITLE__": "app_title",
+      "__COOKIE_MONSTER_CLASS__": "monster_class",
+      "__COOKIE_ACCENT_COLOR__": "accent_color"
+    },
+    "derived_tokens": {
+      "__COOKIE_ACCENT_TEXT__": "accent_color lightened until it reaches 4.5:1 on the card surface",
+      "__COOKIE_ACCENT_CONTRAST__": "white or near-black, whichever reads better on accent_color",
+      "__COOKIE_MONSTER_EMOJI__": "emoji for monster_class"
+    }
+  }
+}

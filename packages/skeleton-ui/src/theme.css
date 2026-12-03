@@ -349,3 +349,114 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Generic Haunt Score meter ---------- */
+
+.sf-meter__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sf-meter__number {
+  font-family: var(--font-mono);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  min-width: 3ch;
+}
+
+.sf-meter__track {
+  position: relative;
+  height: 1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border-subtle);
+}
+
+.sf-meter__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-primary);
+  transition: width 500ms ease-out;
+}
+
+.sf-meter__track--static .sf-meter__fill {
+  transition: none;
+}
+
+/* One soft pulse per allowed flash (createFlashLimiter: <= 3 per second). */
+.sf-meter__pulse {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-primary);
+  opacity: 0;
+  animation: sf-meter-pulse 250ms ease-out 1;
+}
+
+@keyframes sf-meter-pulse {
+  40% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.sf-meter__track--static .sf-meter__pulse {
+  display: none;
+}
+
+.sf-meter__band {
+  color: var(--accent-text);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Generic findings list ---------- */
+
+.sf-findings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sf-finding {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-primary);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.sf-finding__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sf-finding__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.sf-finding__weight {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.sf-finding__explanation {
+  margin: 0.5rem 0;
+}
+
+.sf-finding__meta {
+  margin: 0;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
