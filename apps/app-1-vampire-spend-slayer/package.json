@@ -16,5 +16,11 @@
     "@specforge/skeleton-ui": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "specforge": {
+    "smoke": {
+      "click": "Load seeded fixture",
+      "waitFor": "Slay Cards (5)"
+    }
   }
 }

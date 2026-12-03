@@ -10,14 +10,14 @@
  * left the page origin. Exits 1 if there were console errors or outbound requests.
  */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
-const VALUE_FLAGS = ['--click', '--wait-for', '--timeout', '--chromium', '--serve', '--screenshot'];
+const VALUE_FLAGS = ['--click', '--wait-for', '--timeout', '--chromium', '--serve', '--screenshot', '--then-click'];
 function isFlagValue(a) {
   const i = args.indexOf(a);
   return i > 0 && VALUE_FLAGS.includes(args[i - 1]);
@@ -38,6 +38,7 @@ const timeoutMs = Number(flag('--timeout') ?? 15000);
 const chromium = flag('--chromium') ?? process.env.CHROMIUM ?? 'chromium';
 const reducedMotion = args.includes('--reduced-motion');
 const screenshotPath = flag('--screenshot');
+const thenClick = flag('--then-click');
 
 const profile = mkdtempSync(join(tmpdir(), 'specforge-chromium-'));
 let previewServer;
@@ -126,6 +127,8 @@ async function main() {
   await send('Runtime.enable');
   await send('Log.enable');
   await send('Page.enable');
+  const downloadDir = join(profile, 'downloads');
+  await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadDir }).catch(() => {});
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   if (reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.navigate', { url });
@@ -147,7 +150,18 @@ async function main() {
       if (!b) return false; b.click(); return true; })()`);
   }
   const found = waitFor ? await until(`document.body.textContent.includes(${JSON.stringify(waitFor)})`) : null;
+  let thenClicked = null;
+  if (thenClick) {
+    thenClicked = await evaluate(`(() => {
+      const b = [...document.querySelectorAll('button')].find((el) => el.textContent.trim() === ${JSON.stringify(thenClick)});
+      if (!b || b.disabled) return false; b.click(); return true; })()`);
+    await sleep(1000);
+  }
   await sleep(300);
+  let downloads = [];
+  try {
+    downloads = readdirSync(downloadDir);
+  } catch {}
   const text = await evaluate('document.body.innerText');
   const reducedMotionActive = await evaluate(`matchMedia('(prefers-reduced-motion: reduce)').matches`);
   if (screenshotPath) {
@@ -158,14 +172,14 @@ async function main() {
   const origin = new URL(url).origin;
   const outbound = requests.filter((r) => !r.url.startsWith(origin) && !/^(data|blob|chrome-extension|about):/.test(r.url));
   ws.close();
-  return { url, clicked, waitedFor: waitFor ?? null, found, reducedMotionActive, consoleErrors, cspViolations, requests, outbound, text };
+  return { url, clicked, waitedFor: waitFor ?? null, found, thenClicked, downloads, reducedMotionActive, consoleErrors, cspViolations, requests, outbound, text };
 }
 
 main()
   .then(async (report) => {
     await cleanup();
     console.log(JSON.stringify(report, null, 2));
-    const failed = report.consoleErrors.length > 0 || report.outbound.length > 0 || report.cspViolations.length > 0 || report.found === false || report.clicked === false;
+    const failed = report.consoleErrors.length > 0 || report.outbound.length > 0 || report.cspViolations.length > 0 || report.found === false || report.clicked === false || report.thenClicked === false;
     process.exit(failed ? 1 : 0);
   })
   .catch(async (error) => {
