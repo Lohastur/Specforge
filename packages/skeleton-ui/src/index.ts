@@ -10,6 +10,7 @@ export { timedEvaluate } from './measure';
 export type { TimedEvaluation } from './measure';
 export { usePrefersReducedMotion } from './hooks';
 export { copyText, downloadText, readFileAsText } from './files';
-export { normalizeKey, parseTimestamp } from './parsing';
+export { normalizeKey, parseJsonlRecords, parseTimestamp } from './parsing';
+export type { JsonlOptions, ParseResult, ParseWarning } from './parsing';
 export { createFlashLimiter } from './flashLimiter';
 export type { FlashLimiter, FlashLimiterOptions } from './flashLimiter';

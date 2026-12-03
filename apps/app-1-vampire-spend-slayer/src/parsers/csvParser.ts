@@ -1,17 +1,8 @@
 import type { NormalizedRecord } from '@specforge/skeleton-core';
-import { normalizeKey, parseTimestamp } from '@specforge/skeleton-ui';
+import { normalizeKey, parseTimestamp, type ParseResult, type ParseWarning } from '@specforge/skeleton-ui';
 import { BANK_SOURCE, USAGE_SOURCE, normalizeVendor } from '../domain/spend';
 
-export interface ParseWarning {
-  /** 1-based physical line where the row starts (0 for file-level problems). */
-  readonly line: number;
-  readonly message: string;
-}
-
-export interface ParseResult {
-  readonly records: NormalizedRecord[];
-  readonly warnings: ParseWarning[];
-}
+export type { ParseResult, ParseWarning } from '@specforge/skeleton-ui';
 
 interface CsvRow {
   readonly line: number;

@@ -92,6 +92,12 @@ export function discoverDomainRules(): readonly AnomalyRule[] {
    - **Trigger:** Any subsequent event missing a canonical key or presenting a different primitive type (`typeof val !== baselineType`).
    - **Weight:** Integer `severityWeight = 20` per drifted event (capped per key to avoid score noise).
 
+#### 4.2.1 Resolved semantics (implemented and pinned by tests)
+- **Retry storm:** a *run* is an unbroken sequence of failures on one endpoint; any successful delivery (status code < 500 and not a timeout) ends it, and `4xx` counts as success for this rule. A run is a storm when some 5 consecutive failures in it span `<= 60_000 ms` (inclusive). One finding per run, listing every failure in the run; `evidence.ongoing` is true when no delivery followed it.
+- **Heartbeat flatline:** the interval is the `expectedIntervalMs` promised by the *earlier* heartbeat of the pair (positive integer), else `10_000`. Fires only when the gap is strictly greater than 3x the interval (a gap of exactly 3x does not fire). One finding per gap.
+- **Schema drift:** baselines are per `schema` (event type name, default `"default"`) and use `valueType` (typeof, with `null` and `array` told apart). Only keys present in all 5 baseline events with one consistent type are enforced; extra keys are ignored. Events with `status !== "ok"` are ignored entirely. With 5 or fewer healthy events of a schema there are no findings. The per-key cap is **one finding per (schema, key)**, weight 20, with every drifted event attached in `recordIds`.
+- **Evaluation window (App 2):** the replay re-evaluates all events received so far, capped at the most recent 500 in stream order.
+
 ---
 
 ## 5. Seeded Fixtures & Data Parsers

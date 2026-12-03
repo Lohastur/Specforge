@@ -16,7 +16,7 @@
  * process that outlives the Kiro hook. State lives in .specforge/ (gitignored).
  */
 import { spawn } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -561,10 +561,25 @@ async function main(argv) {
 
 const invokedDirectly = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (invokedDirectly) {
+  const startedAt = Date.now();
+  const record = (code) => {
+    // One line per invocation, so hook activity can be audited (docs/evidence, KIRO_USAGE.md).
+    try {
+      mkdirSync(PATHS.logs, { recursive: true });
+      appendFileSync(
+        join(PATHS.logs, 'invocations.log'),
+        `${JSON.stringify({ at: new Date(startedAt).toISOString(), argv: process.argv.slice(2), exit: code, ms: Date.now() - startedAt, ppid: process.ppid })}\n`,
+      );
+    } catch {}
+  };
   main(process.argv.slice(2)).then(
-    (code) => process.exit(code),
+    (code) => {
+      record(code);
+      process.exit(code);
+    },
     (error) => {
       err(error instanceof UserError ? `✗ ${error.message}` : error.stack ?? String(error));
+      record(1);
       process.exit(1);
     },
   );

@@ -1,3 +1,5 @@
+import type { NormalizedRecord } from '@specforge/skeleton-core';
+
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?$/;
 const ZONED_DATE_TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})$/i;
@@ -25,4 +27,58 @@ export function parseTimestamp(raw: unknown): number | undefined {
 /** Lower-cases and strips everything but letters and digits: "Active Seats" and "active_seats" both become "activeseats". */
 export function normalizeKey(key: string): string {
   return key.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+export interface ParseWarning {
+  /** 1-based physical line where the problem starts (0 for file-level problems). */
+  readonly line: number;
+  readonly message: string;
+}
+
+export interface ParseResult {
+  readonly records: NormalizedRecord[];
+  readonly warnings: ParseWarning[];
+}
+
+export interface JsonlOptions {
+  /**
+   * Maps one parsed JSON object to a record, or returns a warning message to
+   * skip the line. `line` is 1-based. May throw; that is reported as a warning.
+   */
+  readonly toRecord: (value: Record<string, unknown>, line: number) => NormalizedRecord | string;
+}
+
+/**
+ * Newline-delimited JSON → records. Never throws: invalid JSON, non-object
+ * values and rejected objects become warnings with their line number.
+ */
+export function parseJsonlRecords(text: string, { toRecord }: JsonlOptions): ParseResult {
+  const records: NormalizedRecord[] = [];
+  const warnings: ParseWarning[] = [];
+  const lines = (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text).split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const raw = (lines[i] as string).trim();
+    if (raw === '' || raw.startsWith('//')) continue;
+    const line = i + 1;
+    let value: unknown;
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      warnings.push({ line, message: 'Invalid JSON; line skipped' });
+      continue;
+    }
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      warnings.push({ line, message: 'Line is not a JSON object; skipped' });
+      continue;
+    }
+    let result: NormalizedRecord | string;
+    try {
+      result = toRecord(value as Record<string, unknown>, line);
+    } catch (error) {
+      result = error instanceof Error ? error.message : String(error);
+    }
+    if (typeof result === 'string') warnings.push({ line, message: result });
+    else records.push(result);
+  }
+  return { records, warnings };
 }

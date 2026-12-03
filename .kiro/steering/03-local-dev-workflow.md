@@ -19,5 +19,5 @@ All apps are built and served locally by `scripts/dev.mjs`, driven by the hooks 
 - To pause an app: `node scripts/dev.mjs stop <app>`; to serve it again: `node scripts/dev.mjs start <app>`.
 - A new app is picked up when it has `index.html` and a `build` script. Create apps with `node scripts/scaffold-cookie.mjs` (the `scaffold-domain` skill), not by hand.
 - If a hook reports a failing test, fix the cause before moving on; the rebuild is skipped until tests pass.
-- State and logs live in `.specforge/` (`servers.json`, `state.json`, `logs/*.log`). Read the logs to debug a failed build or server; do not commit them.
+- State and logs live in `.specforge/` (`servers.json`, `state.json`, `logs/*.log`; `logs/invocations.log` has one line per hook run). Read the logs to debug a failed build or server; do not commit them.
 - Run the full suite with `CI=true pnpm test`; typecheck with `pnpm typecheck`.
