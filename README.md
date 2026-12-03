@@ -71,17 +71,28 @@ flowchart LR
   - So does the Vite plugin that injects the production CSP.
 - **`apps/*`:** domain rules, parser, fixture, costume, and the app's visuals.
 
-## Add a domain (about 35 seconds with Kiro)
-Ask Kiro to "scaffold a domain for flaky CI jobs" (Power `specforge-power`, skill `scaffold-domain`), or do it by hand:
+## Add a domain from a prompt (about a minute with Kiro)
+Describe the new app in your own words, in any language: what it should detect, plus an optional name, monster and visual style. The `scaffold-domain` skill of the `specforge-power` Power turns that into a running, tested app.
 
-```bash
-node scripts/scaffold-cookie.mjs --slug app-3-banshee-ci-flakiness --title "Banshee CI Flakiness" \
-  --monster banshee --accent "#A855F7" \
-  --fixture powers/specforge-power/skills/scaffold-domain/references/banshee-ci-runs.jsonl
-pnpm apps:sync   # Kiro's shell hook does this automatically
+```text
+Create a new SpecForge app.
+Topic:   queue backlog: a consumer group's lag grows for 5 consecutive samples.
+Name:    Kraken Queue Watch
+Monster: kraken
+Style:   deep sea, dark, bioluminescent teal
 ```
 
-Then write one rule in `apps/app-3-banshee-ci-flakiness/src/rules/rule-flaky-retry.ts`, following `powers/specforge-power/skills/scaffold-domain/references/rule-contract.md`. The rule is discovered automatically, and the template's contract test checks it straight away.
+Behind the scenes, one command generates the shell. It also derives a full colour palette (light or dark) that meets WCAG AA:
+
+```bash
+node scripts/scaffold-cookie.mjs --slug app-4-kraken-queue-watch --title "Kraken Queue Watch" --monster kraken \
+  --accent "#2DD4BF" --background "#04121A" --tagline "Finds consumer groups drowning in backlog."
+```
+
+After that, Kiro writes the sample data and one rule, and the hooks test, build and serve the app.
+
+- **Step-by-step guide:** [docs/HOW-TO-NEW-APP.md](docs/HOW-TO-NEW-APP.md), with the prompt template, examples, the manual path, restyling and removal.
+- **Scaling numbers:** eight apps were measured at once; see [docs/scaling-review.md](docs/scaling-review.md).
 
 ## Privacy
 - **No backend and no fetch.** The app code makes no network calls. Production builds carry `Content-Security-Policy: … connect-src 'none'`, so the browser itself blocks any request.

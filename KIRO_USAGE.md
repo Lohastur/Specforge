@@ -71,6 +71,10 @@ All four hooks are v1 JSON (`version`, `hooks[].trigger/matcher/action`) and val
 - **Template safety net.** `test/rules.contract.test.ts` checks every future rule for integer weights, order invariance and determinism, even if the agent hook never runs.
 - **Rehearsal** (`docs/evidence/app-3-rehearsal.md`): scaffold, serve, rule, generated test, 11 tests green and rebuild took **35 s** end to end. Sample result: Haunt Score 59, 3 flaky jobs.
 - **Template check.** `pnpm smoke:template` repeats the pipeline without Kiro and requires `pnpm-lock.yaml` to come back byte-identical.
+- **Apps from a prompt.**
+  - Since v1.1 the skill turns a free-form brief (topic and style, in any language) into scaffold flags, and `scripts/lib/palette.mjs` derives a full light or dark palette with AA contrast guaranteed.
+  - A Spanish prompt ("La Lechuza Vigilante", impossible-travel logins, parchment style) produced a verified light-theme app in 62 s.
+  - Guide: `docs/HOW-TO-NEW-APP.md`. Scaling review (8 apps at once): `docs/scaling-review.md`.
 
 ## Real findings from property tests and audits
 Nothing below was planted. Each entry has its counterexample in the linked evidence.
@@ -89,7 +93,7 @@ Mutation checks confirmed the properties fail when the code is wrong:
 ## Verification commands
 | Command | What it proves |
 | :--- | :--- |
-| `CI=true pnpm test` | 222 tests: core (14), ui (9), app-1 (33), app-2 (46), scripts (120) |
+| `CI=true pnpm test` | 237 tests: core (14), ui (9), app-1 (33), app-2 (46), scripts (135) |
 | `pnpm typecheck && pnpm build` | Zero TypeScript errors; production builds with the CSP |
 | `pnpm smoke:browser` | Each app's fixture in headless Chromium: 0 console errors, 0 CSP violations, 0 outbound requests, engine under 100 ms (app-1 ≈ 3.5 ms, app-2 ≈ 0.3 ms) |
 | `pnpm a11y` | Keyboard-only operation, focus rings, ARIA, reduced motion |

@@ -3,6 +3,7 @@
   "app_title": "Banshee CI Flakiness",
   "monster_class": "banshee",
   "accent_color": "#A855F7",
+  "tagline": "Explainable, LLM-free anomaly detection, scaffolded from the SpecForge skeleton.",
   "_specforge": {
     "template": "templates/domain-app",
     "target": "apps/{{ app_slug }}",
@@ -11,12 +12,19 @@
       "__COOKIE_APP_SLUG__": "app_slug",
       "__COOKIE_APP_TITLE__": "app_title",
       "__COOKIE_MONSTER_CLASS__": "monster_class",
-      "__COOKIE_ACCENT_COLOR__": "accent_color"
+      "__COOKIE_ACCENT_COLOR__": "accent_color",
+      "__COOKIE_TAGLINE__": "tagline"
     },
     "derived_tokens": {
-      "__COOKIE_ACCENT_TEXT__": "accent_color lightened until it reaches 4.5:1 on the card and raised surfaces",
-      "__COOKIE_ACCENT_CONTRAST__": "white or near-black, whichever reads better on accent_color",
-      "__COOKIE_MONSTER_EMOJI__": "emoji for monster_class"
+      "__COOKIE_COLOR_SCHEME__": "dark or light",
+      "__COOKIE_CSS_*__": "every costume.css colour (surfaces, borders, accent text, button text, alert, ok, text, muted), derived by scripts/lib/palette.mjs so every text pair reaches WCAG AA",
+      "__COOKIE_MONSTER_EMOJI__": "the emoji",
+      "__COOKIE_MONSTER_EMOJI_URI__": "the emoji, URI-encoded for the SVG favicon"
+    },
+    "optional_flags": {
+      "--emoji": "emoji for the header and favicon (default: looked up from monster_class, else 👻)",
+      "--scheme": "dark (default) or light",
+      "--background": "#rrggbb page background; the scheme is inferred from it when --scheme is omitted"
     }
   }
 }

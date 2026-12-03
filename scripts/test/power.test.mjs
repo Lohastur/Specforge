@@ -44,7 +44,7 @@ describe('specforge-power (REQ-PWR-01)', () => {
 
   it('cookiecutter.json tokens are exactly the ones the template uses', () => {
     const cookie = JSON.parse(read('cookiecutter.json'));
-    expect(Object.keys(cookie._specforge.tokens).sort()).toEqual(['__COOKIE_ACCENT_COLOR__', '__COOKIE_APP_SLUG__', '__COOKIE_APP_TITLE__', '__COOKIE_MONSTER_CLASS__']);
+    expect(Object.keys(cookie._specforge.tokens).sort()).toEqual(['__COOKIE_ACCENT_COLOR__', '__COOKIE_APP_SLUG__', '__COOKIE_APP_TITLE__', '__COOKIE_MONSTER_CLASS__', '__COOKIE_TAGLINE__']);
     for (const field of Object.values(cookie._specforge.tokens)) expect(cookie[field]).toBeTruthy();
     expect(cookie._specforge.template).toBe('templates/domain-app');
   });

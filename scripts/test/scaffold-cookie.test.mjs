@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { contrastRatio } from '../lib/contrast.mjs';
-import { ScaffoldError, buildTokens, parseArgs, readDefaults, scaffold } from '../scaffold-cookie.mjs';
+import { ScaffoldError, buildTokens, nextAppNumber, parseArgs, readDefaults, scaffold } from '../scaffold-cookie.mjs';
+import { checkPalette } from '../lib/palette.mjs';
 import { ROOT } from '../lib/workspace.mjs';
 
 const temp = mkdtempSync(join(tmpdir(), 'specforge-scaffold-'));
@@ -17,7 +17,13 @@ function walk(dir) {
 
 describe('scaffold-cookie.mjs (REQ-SKEL-01)', () => {
   it('defaults come from cookiecutter.json', () => {
-    expect(readDefaults()).toEqual({ slug: 'app-3-banshee-ci-flakiness', title: 'Banshee CI Flakiness', monster: 'banshee', accent: '#A855F7' });
+    expect(readDefaults()).toEqual({
+      slug: 'app-3-banshee-ci-flakiness',
+      title: 'Banshee CI Flakiness',
+      monster: 'banshee',
+      accent: '#A855F7',
+      tagline: 'Explainable, LLM-free anomaly detection, scaffolded from the SpecForge skeleton.',
+    });
   });
 
   it('generates a complete app in under 50 ms with every token replaced and JSX untouched', () => {
@@ -53,21 +59,37 @@ describe('scaffold-cookie.mjs (REQ-SKEL-01)', () => {
     );
   });
 
-  it('derives AA accent text and button text for any accent colour', () => {
+  it('derives a full AA palette from the style inputs and writes it into costume.css', () => {
     fc.assert(
-      fc.property(fc.tuple(fc.nat(255), fc.nat(255), fc.nat(255)), (rgb) => {
+      fc.property(fc.tuple(fc.nat(255), fc.nat(255), fc.nat(255)), fc.constantFrom(undefined, 'dark', 'light'), (rgb, scheme) => {
         const accent = `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
-        const t = buildTokens({ slug: 'app-9-x', title: 'X', monster: 'ghost', accent });
-        expect(contrastRatio(t.__COOKIE_ACCENT_TEXT__, '#15111c')).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(t.__COOKIE_ACCENT_TEXT__, '#1d1727')).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(t.__COOKIE_ACCENT_CONTRAST__, accent)).toBeGreaterThanOrEqual(4.5);
+        const t = buildTokens({ slug: 'app-9-x', title: 'X', monster: 'ghost', accent, tagline: 'T.', scheme });
+        expect(checkPalette(t.palette.tokens)).toEqual([]);
+        expect(t.__COOKIE_COLOR_SCHEME__).toBe(scheme ?? 'dark');
+        expect(t.__COOKIE_CSS_ACCENT_PRIMARY__).toBe(accent);
       }),
       { numRuns: 500, seed: 20261031 },
     );
-    expect(buildTokens({ slug: 'app-9-x', title: 'X', monster: 'banshee', accent: '#A855F7' })).toMatchObject({
-      __COOKIE_ACCENT_TEXT__: '#ac5ef7',
-      __COOKIE_MONSTER_EMOJI__: '😱',
-    });
+    const appsDir = join(temp, 'apps-style');
+    const result = scaffold({ appsDir, slug: 'app-8-lechuza', title: 'Lechuza Señal', monster: 'owl', accent: '#C2A14D', background: '#F4ECD8', tagline: 'Detecta señales raras a tiempo.' });
+    expect(result).toMatchObject({ emoji: '🦉', scheme: 'light', warnings: [] });
+    const dir = join(appsDir, 'app-8-lechuza');
+    const css = readFileSync(join(dir, 'src', 'costume.css'), 'utf8');
+    expect(css).toContain('color-scheme: light;');
+    expect(css).toContain('--bg-canvas: #f4ecd8;');
+    expect(readFileSync(join(dir, 'index.html'), 'utf8')).toContain('<meta name="color-scheme" content="light" />');
+    expect(readFileSync(join(dir, 'src', 'App.tsx'), 'utf8')).toContain('<p>Detecta señales raras a tiempo.</p>');
+    expect(readFileSync(join(dir, 'src', 'App.tsx'), 'utf8')).toContain('Lechuza Señal');
+  });
+
+  it('accepts a custom emoji and warns about unknown monsters and reused app numbers', () => {
+    const appsDir = join(temp, 'apps-emoji');
+    expect(scaffold({ appsDir, slug: 'app-5-kraken', monster: 'kraken', emoji: '🦑' })).toMatchObject({ emoji: '🦑', warnings: [] });
+    expect(scaffold({ appsDir, slug: 'app-6-yeti', monster: 'yeti' }).warnings).toEqual(['no emoji known for "yeti"; using 👻 (pass --emoji to choose one)']);
+    expect(nextAppNumber(appsDir)).toBe(7);
+    expect(scaffold({ appsDir, slug: 'app-5-otra', monster: 'ghost' }).warnings).toEqual(['app number 5 is already used; the next free number is 7']);
+    expect(nextAppNumber(join(temp, 'does-not-exist'))).toBe(1);
+    expect(nextAppNumber()).toBeGreaterThanOrEqual(3);
   });
 
   it('copies --fixture over the sample', () => {
@@ -85,6 +107,15 @@ describe('scaffold-cookie.mjs (REQ-SKEL-01)', () => {
       { slug: '../escape' },
       { title: '<script>alert(1)</script>' },
       { title: 'Quote"s' },
+      { title: 'Curly {brace}' },
+      { title: ' leading space' },
+      { title: 'x'.repeat(61) },
+      { tagline: 'Has a */ comment end' },
+      { tagline: 'Line\nbreak' },
+      { emoji: 'owl' },
+      { scheme: 'sepia' },
+      { background: 'beige' },
+      { background: '#ffffff', scheme: 'dark' },
       { monster: 'Banshee' },
       { monster: 'two words' },
       { accent: 'purple' },
@@ -99,7 +130,13 @@ describe('scaffold-cookie.mjs (REQ-SKEL-01)', () => {
   });
 
   it('parses flags in both --flag value and --flag=value forms', () => {
-    expect(parseArgs(['--slug', 'app-4-x', '--title=Four X', '--accent', '#000000'])).toEqual({ slug: 'app-4-x', title: 'Four X', accent: '#000000' });
+    expect(parseArgs(['--slug', 'app-4-x', '--title=Four X', '--accent', '#000000', '--scheme', 'light', '--emoji', '🦉'])).toEqual({
+      slug: 'app-4-x',
+      title: 'Four X',
+      accent: '#000000',
+      scheme: 'light',
+      emoji: '🦉',
+    });
     expect(() => parseArgs(['--nope', '1'])).toThrow(ScaffoldError);
     expect(() => parseArgs(['--slug'])).toThrow(ScaffoldError);
   });

@@ -54,7 +54,7 @@ export function App() {
             <h1>
               <span aria-hidden="true">__COOKIE_MONSTER_EMOJI__ </span>__COOKIE_APP_TITLE__
             </h1>
-            <p>Explainable, LLM-free anomaly detection, scaffolded from the SpecForge skeleton.</p>
+            <p>__COOKIE_TAGLINE__</p>
           </div>
           <LatencyBadge elapsedMs={evaluation?.elapsedMs ?? null} recordCount={result?.recordCount} />
         </header>

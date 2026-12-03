@@ -1,9 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { HEX_COLOR, contrastRatio, mix } from '../lib/contrast.mjs';
+import { HEX_COLOR, contrastRatio } from '../lib/contrast.mjs';
+import { PALETTE_TOKENS, TEXT_PAIRS, checkPalette, derivePalette, resolveToken, schemeOf } from '../lib/palette.mjs';
 import { ROOT, listWorkspacePackages } from '../lib/workspace.mjs';
-import { buildTokens, DEFAULT_TEMPLATE, readDefaults } from '../scaffold-cookie.mjs';
+import { DEFAULT_TEMPLATE, buildTokens, readDefaults } from '../scaffold-cookie.mjs';
+
+const FC_PARAMS = { numRuns: 500, seed: 20261031 };
 
 /** Custom properties declared in `:root { … }` blocks. */
 function rootTokens(css) {
@@ -12,33 +16,6 @@ function rootTokens(css) {
     for (const m of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) tokens[m[1]] = m[2].trim().toLowerCase();
   }
   return tokens;
-}
-
-/**
- * Text/background pairs that actually occur in the UI (REQ-A11Y-02, WCAG AA 4.5:1).
- * `[text, background, where]`; backgrounds may be a mix() of tokens.
- */
-const PAIRS = [
-  ['--text-primary', '--bg-canvas', 'body text'],
-  ['--text-primary', '--surface-card', 'panel text'],
-  ['--text-primary', '--surface-raised', 'card text'],
-  ['--text-muted', '--bg-canvas', 'footer, help text'],
-  ['--text-muted', '--surface-card', 'help text in panels'],
-  ['--text-muted', '--surface-raised', 'card metadata'],
-  ['--accent-text', '--surface-card', 'panel titles, ghost buttons'],
-  ['--accent-text', '--surface-raised', 'card amounts'],
-  ['--accent-text', '--bg-canvas', 'links'],
-  ['--accent-contrast', '--accent-primary', 'filled buttons'],
-  ['--accent-alert', '--surface-card', 'parse warnings'],
-  ['--accent-alert', '--surface-raised', 'zombie amounts'],
-  ['--ok', '--surface-card', 'chain verified, latency badge'],
-  ['--ok', 'privacy-banner', 'privacy banner: ok mixed 10% into canvas'],
-  ['--text-muted', 'privacy-banner', 'privacy banner detail'],
-];
-
-function resolve(tokens, name) {
-  if (name === 'privacy-banner') return mix(tokens['--bg-canvas'], tokens['--ok'], 0.1);
-  return tokens[name];
 }
 
 const theme = rootTokens(readFileSync(join(ROOT, 'packages', 'skeleton-ui', 'src', 'theme.css'), 'utf8'));
@@ -58,14 +35,42 @@ describe('colour contrast (WCAG AA 4.5:1)', () => {
 
   for (const [name, tokens] of [['skeleton-ui theme', theme], ...costumes]) {
     it(`${name}: every token is a #rrggbb colour`, () => {
-      for (const t of ['--bg-canvas', '--surface-card', '--surface-raised', '--accent-primary', '--accent-text', '--accent-contrast', '--accent-alert', '--ok', '--text-primary', '--text-muted']) {
-        expect(tokens[t], t).toMatch(HEX_COLOR);
-      }
+      for (const t of PALETTE_TOKENS) expect(tokens[t], t).toMatch(HEX_COLOR);
     });
 
-    it.each(PAIRS)(`${name}: %s on %s (%s)`, (fg, bg) => {
-      const ratio = contrastRatio(resolve(tokens, fg), resolve(tokens, bg));
-      expect(Number(ratio.toFixed(2)), `${resolve(tokens, fg)} on ${resolve(tokens, bg)}`).toBeGreaterThanOrEqual(4.5);
+    it.each(TEXT_PAIRS)(`${name}: %s on %s (%s)`, (fg, bg) => {
+      const ratio = contrastRatio(resolveToken(tokens, fg), resolveToken(tokens, bg));
+      expect(Number(ratio.toFixed(2)), `${resolveToken(tokens, fg)} on ${resolveToken(tokens, bg)}`).toBeGreaterThanOrEqual(4.5);
     });
   }
+});
+
+describe('derivePalette (prompt-driven costumes)', () => {
+  const hex = fc.tuple(fc.nat(255), fc.nat(255), fc.nat(255)).map((rgb) => `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}`);
+
+  it('any accent, background and scheme yields a complete palette with every text pair at AA', () => {
+    fc.assert(
+      fc.property(hex, fc.option(hex, { nil: undefined }), fc.option(fc.constantFrom('dark', 'light'), { nil: undefined }), (accent, background, scheme) => {
+        if (background && scheme && schemeOf(background) !== scheme) {
+          expect(() => derivePalette({ accent, background, scheme })).toThrow(RangeError);
+          return;
+        }
+        const { tokens, scheme: chosen } = derivePalette({ accent, background, scheme });
+        for (const t of PALETTE_TOKENS) expect(tokens[t], t).toMatch(HEX_COLOR);
+        expect(checkPalette(tokens)).toEqual([]);
+        expect(tokens['--accent-primary']).toBe(accent);
+        if (scheme) expect(chosen).toBe(scheme);
+        if (background) expect(chosen).toBe(schemeOf(background));
+      }),
+      FC_PARAMS,
+    );
+  });
+
+  it('keeps the requested background unless it is too close to mid-grey', () => {
+    expect(derivePalette({ accent: '#4ade80', background: '#f4ecd8' })).toMatchObject({ scheme: 'light', adjustedBackground: null });
+    expect(derivePalette({ accent: '#e11d48', background: '#0b090c' }).tokens['--bg-canvas']).toBe('#0b090c');
+    const grey = derivePalette({ accent: '#777777', background: '#808080' });
+    expect(grey.adjustedBackground).not.toBeNull();
+    expect(checkPalette(grey.tokens)).toEqual([]);
+  });
 });
