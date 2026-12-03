@@ -266,6 +266,13 @@ async function sync({ quiet = false } = {}) {
       }
       for (const name of Object.keys(snap.state.builds)) if (!appNames.has(name)) delete snap.state.builds[name];
       for (const name of Object.keys(snap.state.ports)) if (!appNames.has(name)) delete snap.state.ports[name];
+      // Forget pauses of deleted apps, so a new app reusing the slug is not born paused.
+      const allApps = new Set(snap.packages.filter((p) => p.kind === 'app').map((p) => p.name));
+      const keptPauses = snap.state.paused.filter((name) => allApps.has(name));
+      if (keptPauses.length !== snap.state.paused.length) {
+        snap.state.paused = keptPauses;
+        writeState(STATE_DIR, snap.state);
+      }
 
       const actions = planSync({
         apps: [...appNames],
