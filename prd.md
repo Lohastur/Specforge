@@ -2,7 +2,7 @@
 
 **Value Proposition:** An explainable, LLM-free anomaly detection engine (`@specforge/skeleton-core`) that runs 100% client-side in your browser without uploading data.
 **Target Category:** Kiroween 2026 — Skeleton Crew (Public GitHub repo + MIT License + static deployment on Vercel/Cloudflare Pages).
-**Submission Deadline:** Dec 3, 2026, 19:00 Bogotá (Dec 4, 2026, 00:00 UTC / 2:00 PM PT).
+**Submission Deadline:** Dec 4, 2026, 2:00 PM PT (17:00 Bogotá / 22:00 UTC), per the official Devpost rules. The earlier "Dec 3, 19:00 Bogotá" was a conversion error.
 
 ## 1. Non-Goals (Strict Scope Boundaries)
 - **No backend or cloud database:** Zero network uploads; all processing occurs locally in the browser (`REQ-PRIV-01`).

@@ -1,0 +1,165 @@
+# Submission kit: Kiroween 2026, Skeleton Crew
+
+**Deadline:** Fri Dec 4, 2026, 2:00 PM PT (17:00 Bogotá, 22:00 UTC), from the official rules at [kiroween.devpost.com/rules](https://kiroween.devpost.com/rules).
+
+**Eligibility:**
+- Only projects built during the Submission Period (Oct 30 – Dec 4) count. This repo's history runs from Dec 2 to Dec 3, 2026.
+- Skeleton Crew asks for one template with two distinct apps built from it ([kiroween.devpost.com](https://kiroween.devpost.com/)).
+- The rules page blocks automated reads, so check the submission form fields there before you submit.
+
+## 1. Order of work
+
+| # | Step | Who | Time |
+| ---: | :--- | :--- | ---: |
+| 1 | Upload `dist-site/` and get the live URL (section 4) | you log in, Kiro deploys | 10 min |
+| 2 | Test the live URL in an incognito window: both fixtures, DevTools Network shows nothing outbound | you | 5 min |
+| 3 | Record the video (section 3) | you | 30–45 min |
+| 4 | Upload the video to YouTube or Vimeo (public or unlisted) | you | 10 min |
+| 5 | Put the live and video URLs in the README, push | Kiro | 2 min |
+| 6 | Fill in the Devpost form with section 2 | you | 15 min |
+| 7 | Optional: social post with `#KiroweenHackathon26` | you | 5 min |
+
+## 2. Devpost form text
+
+**Project name:** SpecForge Chaos Skeleton
+
+**Tagline:** One deterministic, LLM-free anomaly engine that runs 100% in your browser, wearing a new monster costume for every domain. A new app from a prompt in about a minute.
+
+**Category:** Skeleton Crew
+
+**Links:**
+- Repository: https://github.com/Lohastur/Specforge
+- Live site: `<LIVE_URL>`
+- Video: `<VIDEO_URL>`
+
+### Inspiration
+Most "AI anomaly detection" means uploading your bank statements or production logs to someone else's model and trusting a score you cannot explain. We wanted the opposite. Detection should be deterministic, so every score can be explained and reproduced, and private by construction: the browser itself refuses to send anything. And because every domain needs that same engine, the real product is the skeleton.
+
+### What it does
+- **`@specforge/skeleton-core`** is a zero-dependency, synchronous TypeScript engine.
+  - It sorts records by `(timestamp, id)`, runs pluggable rules and sums integer weights.
+  - It turns the total into a bounded Haunt Score: `round(100 · (1 − e^(−w/50)))`.
+  - It chains every evaluation into a SHA-256 audit ledger, using a pure synchronous SHA-256.
+- **Vampire Spend Slayer** takes a bank CSV plus seat-usage telemetry and finds fee creep, duplicate charges and zombie subscriptions. It shows them on a Blood-Splatter gauge, as Slay Cards with the exact annual dollar drain.
+- **Poltergeist Telemetry** replays a JSONL event stream and finds webhook retry storms, heartbeat flatlines and schema drift. It shows them on an Ectoplasm ECG and exports a Markdown incident post-mortem with the full hash chain.
+- **A third app, live:** `specforge-power`, a Kiro Power, turns a free-form prompt (topic plus style, any language) into a new app.
+  - A Node cookiecutter writes the shell in about 3 ms at no credit cost, with a light or dark palette that always meets WCAG AA.
+  - The agent writes one rule, and hooks test, build and serve the app.
+  - In the demo, Banshee CI Flakiness goes from prompt to verified app in under a minute.
+- **Privacy:** every build ships a CSP with `connect-src 'none'`. A headless-browser test fails on any outbound request.
+
+### How we built it
+- **Specs first.** Four specs in `.kiro/specs` hold EARS requirements, correctness properties and task lists, worked through in four waves.
+  - The engine has 5 fast-check properties at 1000 runs each with a fixed seed: order invariance, idempotency, bounds, monotonicity and tamper evidence.
+  - Every rule has its own property test.
+- **Local first.** `pnpm bootstrap` installs, builds and serves every app on the next free port with `vite preview`, so we test the production build with its CSP.
+- **Hooks keep the loop going.** Kiro hooks drive the same script:
+  - session start: bootstrap;
+  - after every write: run the touched package's tests, then rebuild;
+  - after every shell command: pick up new apps;
+  - on a new `rule-*.ts`: write its property test.
+- **The result:**
+  - 237 tests;
+  - an automated keyboard and ARIA audit;
+  - a contrast test over every costume;
+  - a browser smoke test proving zero outbound requests;
+  - a static site that runs every app under its own sub-path.
+
+### How we used Kiro
+- **Specs:** `.kiro/specs/01…04` hold the requirements and properties; tasks are ticked in place with notes where the code settled open questions.
+- **Steering:** `.kiro/steering/00…04` cover these rules:
+  - engine purity: no `Date.now`, `fetch` or `Math.random`;
+  - order invariance;
+  - costume and accessibility rules;
+  - fast-check conventions;
+  - the local workflow;
+  - the submission checklist.
+- **Hooks:** four v1 hooks.
+  - `PostFileCreate` generated a property test for each of the 4 rules created live.
+  - The command hooks ran tests and rebuilds more than 30 times at zero credits.
+  - Evidence is in `docs/evidence/`.
+- **Power:** `specforge-power` holds the `scaffold-domain` skill, the rule contract, the template and the cookiecutter. It is the template's extension point: rehearsals produced apps in 35 s and 62 s.
+
+Details: `KIRO_USAGE.md`.
+
+### Challenges we ran into
+- **Determinism everywhere.** Ties in `(timestamp, id)` needed a total order, so payloads are canonically serialized. Money is parsed as integer cents from the string, because `0.29 * 100` is not 29. Report text avoids locale formatting, because findings are hashed.
+- **CSP versus tooling.** Vite's modulepreload polyfill calls `fetch`, which `connect-src 'none'` blocks, so we disabled the polyfill.
+- **Accessibility under generated colours.** fast-check found accent colours where the generated button text reached only 4.49:1. The contrast test found two more pairs at 4.46:1 and 4.41:1. All three were fixed, and a palette deriver now guarantees AA for any colour.
+
+### Accomplishments that we're proud of
+- **A new app from a prompt in about a minute.** It comes with tests, an AA palette and a production build, and the agent writes only the domain rule.
+- **Real bugs found by properties.** The palette bug above was caught by a property test, not by a planted example.
+- **Scaling, measured:** eight apps served and verified at once (`docs/scaling-review.md`).
+
+### What we learned
+Kiro is fastest when the deterministic work leaves the agent. Scaffolding, tests and builds run as scripts and command hooks, so credits go only to the domain rule. Property tests turned "looks right" into "proven for 1000 inputs".
+
+### What's next for SpecForge
+- A shared static server, so a dozen apps don't need a dozen preview processes.
+- A CSV parser in the template.
+- Custom visuals per domain, generated from the prompt.
+
+### Built with
+TypeScript, React 19, Vite 8, Vitest, fast-check, Node.js, pnpm, Kiro (specs, steering, hooks, powers).
+
+## 3. Video (under 3 minutes)
+
+### Before recording
+1. Start from a clean tree with no `apps/app-3-*`: `git status`.
+2. Run `pnpm bootstrap`. App 1 should be on :5173 and App 2 on :5174.
+3. Open Kiro (IDE or CLI) in the repo and import `powers/specforge-power`. The four hooks should be listed.
+4. Browser at 110–125 % zoom, one window, other tabs closed.
+5. Recorder: OBS (`obs`) or `gpu-screen-recorder -w screen -f 30 -o demo.mp4`. Both are installed.
+
+### Script
+
+| Time | Show | Say (summary) |
+| :--- | :--- | :--- |
+| 0:00–0:25 | README architecture diagram, then the privacy banner | One explainable, LLM-free engine, 100% in the browser; the skeleton is the product |
+| 0:25–1:05 | App 1 → **Load seeded fixture** → gauge 84 → Slay Cards → latency badge (~3 ms) → **Audit ledger: chain verified** | Fee creep, duplicate, zombie subscriptions, with exact dollars; every score is reproducible and hashed |
+| 1:05–1:40 | App 2 → **Load seeded stream** → **▶ Play** → ECG pulses → post-mortem → **Download .md** | Same engine, a streaming input and a different output, with the SHA-256 chain in the report |
+| 1:40–2:35 | Kiro: paste the prompt below → scaffold `elapsedMs` → shell hook serves :5175 → agent writes `rule-flaky-retry.ts` → `PostFileCreate` → test → "Tests ✓" → refresh → **Load sample** → score 59, 3 flaky jobs | A third app from a prompt in under a minute; only the rule costs credits |
+| 2:35–2:55 | `KIRO_USAGE.md`, then the repo, then the live URL | Specs, steering, hooks, Power; MIT, local-first |
+
+### Prompt to paste in Kiro (the app-3 segment)
+The prompt reuses the prepared sample file, so the agent writes only the rule and its test. That is what kept the rehearsal at 35 s.
+
+```text
+Create a new SpecForge app.
+
+Topic:   flaky CI jobs: a job that fails and then passes on the same commit (follow rule-flaky-retry in the rule contract).
+Name:    Banshee CI Flakiness
+Monster: banshee
+Style:   dark, purple #A855F7
+Sample:  use --fixture powers/specforge-power/skills/scaffold-domain/references/banshee-ci-runs.jsonl, do not write a new sample.
+Slug:    app-3-banshee-ci-flakiness
+```
+
+Expected result: Haunt Score 59, 3 findings (`e2e-checkout`, `api-contract`, `ui-snapshot`), total weight 45.
+
+### After recording
+- **Keep app-3:** commit `apps/app-3-banshee-ci-flakiness` and run `pnpm build:site`, then redeploy so the live site has three apps.
+- **Or discard it:** `rm -rf apps/app-3-banshee-ci-flakiness && pnpm apps:sync`.
+
+## 4. Live deploy (one-time upload)
+The hosts only receive prebuilt files, so they never need pnpm 12 or Node 26.
+
+```bash
+pnpm build:site                      # builds, assembles dist-site/, checks it in headless Chromium
+npx vercel login                     # once, interactive
+npx vercel deploy dist-site --prod --yes
+# backup: npx wrangler login && npx wrangler pages deploy dist-site --project-name specforge-skeleton
+```
+
+`dist-site/vercel.json` and `dist-site/_headers` set the CSP (`connect-src 'none'`, `frame-ancestors 'none'`), `nosniff`, `no-referrer` and the permissions policy. App URLs end with `/`; for example, `<LIVE_URL>/app-1-vampire-spend-slayer/`.
+
+## 5. Final checklist
+- [x] Public repo with commits inside the Submission Period; MIT `LICENSE`; `.kiro/` committed
+- [x] `CI=true pnpm test` (237), `pnpm typecheck`, `pnpm build`, `pnpm smoke:browser`, `pnpm a11y`, `pnpm smoke:template`, `pnpm build:site` all green (Dec 3, 18:05 Bogotá)
+- [x] No secrets tracked
+- [ ] Live URL tested in incognito
+- [ ] Video under 3 minutes, public link
+- [ ] README updated with live and video links
+- [ ] Devpost form submitted before Dec 4, 17:00 Bogotá
+- [ ] Optional: Kiro IDE hook screenshots (`docs/evidence/hook-verification.md`); social post

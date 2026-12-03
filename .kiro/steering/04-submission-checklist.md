@@ -3,7 +3,7 @@ inclusion: manual
 ---
 # Kiroween 2026 Submission Checklist (Skeleton Crew)
 
-Deadline: **Dec 3, 2026, 19:00 Bogotá** (Dec 4, 00:00 UTC). Work through this list before submitting.
+Deadline: **Dec 4, 2026, 2:00 PM PT** (17:00 Bogotá / 22:00 UTC), per the official Devpost rules. Work through this list before submitting.
 
 ## Repository
 - [x] Public GitHub repo `Lohastur/Specforge` with commits inside the hackathon window (`git log --format='%ad %s' --date=iso`).
