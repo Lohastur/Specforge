@@ -5,8 +5,9 @@ Explainable, LLM-free anomaly detection that runs **100% in your browser with ze
 [![Live demo](https://img.shields.io/badge/live-specforge--skeleton.vercel.app-4ade80)](https://specforge-skeleton.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Runtime deps: 0](https://img.shields.io/badge/engine%20runtime%20deps-0-brightgreen)](packages/skeleton-core/package.json)
-[![fast-check](https://img.shields.io/badge/fast--check-8%20engine%20properties%20%C3%97%201%2C000%20runs-a855f7)](packages/skeleton-core/test/engine.property.test.ts)
+[![fast-check](https://img.shields.io/badge/fast--check-5%20invariants%20%C2%B7%208%20properties%20%C3%97%201%2C000%20runs-a855f7)](packages/skeleton-core/test/engine.property.test.ts)
 [![MCP](https://img.shields.io/badge/MCP-stdio%20server-e11d48)](packages/specforge-mcp-server)
+[![Demo video](https://img.shields.io/badge/demo%20video-YouTube%20%282%3A59%29-ff0000)](https://youtu.be/MAJQzEHcpIs)
 
 <p>
   <img src="docs/evidence/app-1-vampire-spend-slayer.png" width="49%" alt="Vampire Spend Slayer: Haunt Score 84 on the seeded fixture, with the Shuffle and re-check result confirming an identical score, digest and audit hash">
@@ -17,9 +18,11 @@ Explainable, LLM-free anomaly detection that runs **100% in your browser with ze
 | :--- | :--- | :--- | :--- |
 | 🧛 **Vampire Spend Slayer** (`apps/app-1-vampire-spend-slayer`) | Bank CSV + seat/usage telemetry | Blood-Splatter Haunt Gauge | Slay Cards with exact annual dollar drain |
 | 👻 **Poltergeist Telemetry** (`apps/app-2-poltergeist-telemetry`) | Replayed JSONL webhook/heartbeat/payload stream | Ectoplasm ECG | Markdown incident post-mortem with the SHA-256 chain |
-| 😱 **Banshee CI Flakiness** (scaffolded live in the demo) | CI run JSONL | Haunt Score meter | Flaky job findings |
+| 😱 **Banshee CI Flakiness** (scaffolded live in the [demo video](https://youtu.be/MAJQzEHcpIs)) | CI run JSONL | Haunt Score meter | Flaky job findings |
 
-**Live:** https://specforge-skeleton.vercel.app · **Video:** _link added after recording_ · **License:** MIT · Built with Kiro for Kiroween 2026 (Skeleton Crew), see [KIRO_USAGE.md](KIRO_USAGE.md) and [docs/SUBMISSION.md](docs/SUBMISSION.md). Requirements and traceability: [docs/prd.md](docs/prd.md).
+**Live:** https://specforge-skeleton.vercel.app · **Video:** [https://youtu.be/MAJQzEHcpIs](https://youtu.be/MAJQzEHcpIs) · **License:** MIT · Built with Kiro for Kiroween 2026 (Skeleton Crew), see [KIRO_USAGE.md](KIRO_USAGE.md) and [docs/SUBMISSION.md](docs/SUBMISSION.md). Requirements and traceability: [docs/prd.md](docs/prd.md).
+
+[![Watch the 3-minute demo: one core, three apps, the third built live with Kiro CLI](docs/assets/video-thumbnail.jpg)](https://youtu.be/MAJQzEHcpIs)
 
 ## Verify in two minutes
 In the browser (https://specforge-skeleton.vercel.app, DevTools → Network open):
@@ -32,7 +35,7 @@ In a terminal:
 ```bash
 git clone https://github.com/Lohastur/Specforge.git && cd Specforge
 pnpm install
-CI=true pnpm test        # 320 tests, including 8 engine properties × 1,000 fast-check runs (seed 20261031)
+CI=true pnpm test        # 320 tests, including 5 engine invariants checked by 8 fast-check properties × 1,000 runs (seed 20261031)
 pnpm smoke:template      # scaffolds a throwaway app, tests, builds and browser-checks it (needs Chromium), then removes it
 ```
 
@@ -67,6 +70,11 @@ Each app evaluates its seeded fixture when the page opens (App 2: click **Load s
 Servers keep running after the terminal or Kiro session closes; stop them with `pnpm apps:stop`. State and logs live in `.specforge/`.
 
 ## Working with Kiro
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/kiro-lockup-dark.png">
+  <img src="docs/assets/kiro-lockup-light.png" height="40" alt="Kiro">
+</picture>
+
 Open the folder in Kiro IDE or Kiro CLI. The hooks in `.kiro/hooks/` take over:
 - **Session start:** bootstrap and print the app URLs.
 - **After the agent writes a file:** run the tests of the touched package (and its dependents), then rebuild.
@@ -95,13 +103,13 @@ Measured on 2026-12-04, AMD Ryzen 7 5700G (16 threads), Linux, Node 26.14, Chrom
 
 | What | Result |
 | :--- | :--- |
-| Engine property suite (8 properties × 1,000 runs, plus purity checks) | 1.9 s |
+| Engine property suite (5 invariants, 8 properties × 1,000 runs, plus purity checks) | 1.9 s |
 | Full test suite, `CI=true pnpm test` (320 tests) | 6.3–6.6 s |
 | Engine time in the browser, first evaluation on page load | 3.4–4.6 ms (App 1, 48 records) · 3.9–4.3 ms (App 2, 60 events) |
 | Engine time in the browser, repeat evaluation | 0.4–0.7 ms |
 | Scaffold a new app (`scaffold-cookie.mjs`, 15 files) | 2.9 ms |
 | MCP `specforge_evaluate_dataset` on a fixture, fresh server process | engine 2.5–2.8 ms; 119–123 ms including Vite module loading |
-| Live third app in Kiro CLI (scaffold, rule, generated test, rebuild) | 35 s ([rehearsal](docs/evidence/app-3-rehearsal.md)) |
+| Live third app in Kiro CLI (scaffold, rule, generated test, rebuild) | 35 s ([rehearsal](docs/evidence/app-3-rehearsal.md)); 49 s and 1.58 credits for the whole prompt in the [recorded demo](https://youtu.be/MAJQzEHcpIs) |
 
 ## Architecture
 
