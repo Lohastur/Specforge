@@ -75,9 +75,22 @@ function runCaptured(command, args, { cwd, env = {} }) {
     let output = '';
     child.stdout.on('data', (d) => (output += d));
     child.stderr.on('data', (d) => (output += d));
-    child.on('error', (error) => resolve({ code: 127, output: String(error) }));
+    child.on('error', (error) => resolve({ code: 127, output: String(error), missing: error.code === 'ENOENT' }));
     child.on('exit', (code) => resolve({ code: code ?? 1, output }));
   });
+}
+
+/**
+ * Hooks inherit the editor's environment. An IDE started from a desktop
+ * launcher may not see version-manager paths (mise, nvm, asdf), so say so
+ * plainly instead of reporting a test failure.
+ */
+export function missingToolMessage(tool) {
+  return (
+    `${tool} is not on the PATH this process was started with. Hooks inherit the editor's environment, and an editor opened ` +
+    `from a desktop launcher may not load your shell profile (mise, nvm, asdf). Start the editor from a terminal ` +
+    `(e.g. \`kiro .\`), or make ${tool} visible system-wide, then open a new session.`
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -118,7 +131,7 @@ async function doInstall(snap) {
   const logFile = join(PATHS.logs, 'install.log');
   const started = Date.now();
   const { code, error } = await runLogged('pnpm', ['install', '--no-frozen-lockfile', '--prefer-offline'], { cwd: ROOT, logFile });
-  if (error?.code === 'ENOENT') throw new UserError('pnpm is not on PATH. Run `corepack enable` (or install pnpm 12) and retry.');
+  if (error?.code === 'ENOENT') throw new UserError(missingToolMessage('pnpm'));
   if (code !== 0) throw new UserError(`pnpm install failed (exit ${code}). Last lines of ${logFile}:\n${tail(logFile)}`);
   const packages = listWorkspacePackages(ROOT);
   snap.state.installStamp = installFingerprint(packages, ROOT);
@@ -416,8 +429,9 @@ function checkToolchain() {
   const warnings = [];
   if (major < 22 || (major === 22 && minor < 18)) warnings.push(`Node ${process.versions.node} is old; use Node 22.18+ (the repo is developed on Node 26).`);
   const wanted = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).packageManager?.split('@')[1];
-  return runCaptured('pnpm', ['--version'], { cwd: ROOT }).then(({ code, output }) => {
-    if (code !== 0) throw new UserError(`pnpm not found. Run \`corepack enable\` so pnpm ${wanted ?? ''} is used, then retry.`);
+  return runCaptured('pnpm', ['--version'], { cwd: ROOT }).then(({ code, output, missing }) => {
+    if (missing) throw new UserError(missingToolMessage('pnpm'));
+    if (code !== 0) throw new UserError(`pnpm --version failed (exit ${code}): ${output.trim().split('\n').pop() ?? ''}`);
     const have = output.trim().split('\n').pop();
     if (wanted && have.split('.')[0] !== wanted.split('.')[0]) warnings.push(`pnpm ${have} found but the repo pins pnpm ${wanted}. Run \`corepack enable\`.`);
     return warnings;
@@ -523,6 +537,10 @@ async function verify(argPaths) {
     const tests = lines.at(-1)?.[1]?.trim();
     return tests ? tests.replace(/\s+\(\d+\)$/, '') : 'no summary';
   };
+  if (results.some((r) => r.missing)) {
+    err(`✗ ${missingToolMessage('pnpm')}`);
+    return 1;
+  }
   const failed = results.filter((r) => r.code !== 0);
   if (failed.length > 0) {
     for (const r of results) (r.code === 0 ? out : err)(`${r.code === 0 ? '✓' : '✗'} ${r.name}: ${summary(r.output)} (${seconds(r.ms)})`);

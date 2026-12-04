@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pathsFromHookEvent } from '../dev.mjs';
+import { missingToolMessage, pathsFromHookEvent } from '../dev.mjs';
 import { ROOT, listWorkspacePackages, testTargetsForPaths, toRepoPath } from '../lib/workspace.mjs';
 
 const packages = listWorkspacePackages(ROOT);
@@ -49,5 +49,14 @@ describe('verify: hook event parsing', () => {
     expect(pathsFromHookEvent({ tool_input: { text: 'path: /etc/x', oldStr: 'a', newStr: 'b' } })).toEqual([]);
     expect(pathsFromHookEvent(null)).toEqual([]);
     expect(pathsFromHookEvent('nope')).toEqual([]);
+  });
+});
+
+describe('verify: missing tools', () => {
+  it('explains a missing pnpm as an editor PATH problem, not a test failure', () => {
+    const message = missingToolMessage('pnpm');
+    expect(message).toMatch(/^pnpm is not on the PATH/);
+    expect(message).toContain('kiro .');
+    expect(message).not.toMatch(/tests? failed/i);
   });
 });
