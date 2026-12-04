@@ -252,6 +252,15 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1
 
+  packages/specforge-mcp-server:
+    dependencies:
+      '@specforge/skeleton-core':
+        specifier: workspace:*
+        version: link:../skeleton-core
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(@types/node@26.6.11)
+
 packages:
 
   '@jridgewell/resolve-uri@3.1.3':

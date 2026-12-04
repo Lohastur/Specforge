@@ -12,6 +12,7 @@ export { usePrefersReducedMotion } from './hooks';
 export { copyText, downloadText, readFileAsText } from './files';
 export { normalizeKey, parseEventJsonl, parseJsonlRecords, parseTimestamp } from './parsing';
 export type { JsonlOptions, ParseResult, ParseWarning } from './parsing';
+export type { HeadlessApp, HeadlessDataset } from './headless';
 export { createFlashLimiter } from './flashLimiter';
 export type { FlashLimiter, FlashLimiterOptions } from './flashLimiter';
 export { HauntScoreMeter, scoreBand } from './HauntScoreMeter';

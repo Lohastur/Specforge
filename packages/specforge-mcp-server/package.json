@@ -1,0 +1,17 @@
+{
+  "name": "@specforge/mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server (stdio) that evaluates datasets with SpecForge domain apps, scaffolds new apps and verifies audit ledgers.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node src/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@specforge/skeleton-core": "workspace:*",
+    "vite": "^8.4.1"
+  }
+}
