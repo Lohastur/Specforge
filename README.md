@@ -20,7 +20,7 @@ Explainable, LLM-free anomaly detection that runs **100% in your browser with ze
 | 👻 **Poltergeist Telemetry** (`apps/app-2-poltergeist-telemetry`) | Replayed JSONL webhook/heartbeat/payload stream | Ectoplasm ECG | Markdown incident post-mortem with the SHA-256 chain |
 | 😱 **Banshee CI Flakiness** (`apps/app-3-banshee-ci-flakiness`, scaffolded live in the [demo video](https://youtu.be/MAJQzEHcpIs)) | CI run JSONL | Haunt Score meter | Flaky job findings |
 
-**Live:** https://specforge-skeleton.vercel.app · **Video:** [https://youtu.be/MAJQzEHcpIs](https://youtu.be/MAJQzEHcpIs) · **License:** MIT · Built with Kiro for Kiroween 2026 (Skeleton Crew), see [KIRO_USAGE.md](KIRO_USAGE.md) and [docs/SUBMISSION.md](docs/SUBMISSION.md). Requirements and traceability: [docs/prd.md](docs/prd.md).
+**Live:** https://specforge-skeleton.vercel.app · **Video:** [https://youtu.be/MAJQzEHcpIs](https://youtu.be/MAJQzEHcpIs) · **License:** MIT · Built with Kiro for Kiroween 2026 (Skeleton Crew), see [KIRO_USAGE.md](KIRO_USAGE.md). Requirements and traceability: [docs/prd.md](docs/prd.md).
 
 [![Watch the 3-minute demo: one core, three apps, the third built live with Kiro CLI](docs/assets/video-thumbnail.jpg)](https://youtu.be/MAJQzEHcpIs)
 
