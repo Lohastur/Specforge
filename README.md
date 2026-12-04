@@ -18,7 +18,7 @@ Explainable, LLM-free anomaly detection that runs **100% in your browser with ze
 | :--- | :--- | :--- | :--- |
 | 🧛 **Vampire Spend Slayer** (`apps/app-1-vampire-spend-slayer`) | Bank CSV + seat/usage telemetry | Blood-Splatter Haunt Gauge | Slay Cards with exact annual dollar drain |
 | 👻 **Poltergeist Telemetry** (`apps/app-2-poltergeist-telemetry`) | Replayed JSONL webhook/heartbeat/payload stream | Ectoplasm ECG | Markdown incident post-mortem with the SHA-256 chain |
-| 😱 **Banshee CI Flakiness** (scaffolded live in the [demo video](https://youtu.be/MAJQzEHcpIs)) | CI run JSONL | Haunt Score meter | Flaky job findings |
+| 😱 **Banshee CI Flakiness** (`apps/app-3-banshee-ci-flakiness`, scaffolded live in the [demo video](https://youtu.be/MAJQzEHcpIs)) | CI run JSONL | Haunt Score meter | Flaky job findings |
 
 **Live:** https://specforge-skeleton.vercel.app · **Video:** [https://youtu.be/MAJQzEHcpIs](https://youtu.be/MAJQzEHcpIs) · **License:** MIT · Built with Kiro for Kiroween 2026 (Skeleton Crew), see [KIRO_USAGE.md](KIRO_USAGE.md) and [docs/SUBMISSION.md](docs/SUBMISSION.md). Requirements and traceability: [docs/prd.md](docs/prd.md).
 
@@ -35,7 +35,7 @@ In a terminal:
 ```bash
 git clone https://github.com/Lohastur/Specforge.git && cd Specforge
 pnpm install
-CI=true pnpm test        # 320 tests, including 5 engine invariants checked by 8 fast-check properties × 1,000 runs (seed 20261031)
+CI=true pnpm test        # 356 tests, including 5 engine invariants checked by 8 fast-check properties × 1,000 runs (seed 20261031)
 pnpm smoke:template      # scaffolds a throwaway app, tests, builds and browser-checks it (needs Chromium), then removes it
 ```
 
@@ -104,7 +104,7 @@ Measured on 2026-12-04, AMD Ryzen 7 5700G (16 threads), Linux, Node 26.14, Chrom
 | What | Result |
 | :--- | :--- |
 | Engine property suite (5 invariants, 8 properties × 1,000 runs, plus purity checks) | 1.9 s |
-| Full test suite, `CI=true pnpm test` (320 tests) | 6.3–6.6 s |
+| Full test suite, `CI=true pnpm test` (356 tests, three apps) | 6.6–6.7 s |
 | Engine time in the browser, first evaluation on page load | 3.4–4.6 ms (App 1, 48 records) · 3.9–4.3 ms (App 2, 60 events) |
 | Engine time in the browser, repeat evaluation | 0.4–0.7 ms |
 | Scaffold a new app (`scaffold-cookie.mjs`, 15 files) | 2.9 ms |

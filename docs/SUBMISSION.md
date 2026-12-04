@@ -15,7 +15,7 @@
 | 2 | Test the live URL in an incognito window: both fixtures, DevTools Network shows nothing outbound | you | 5 min |
 | 3 | ~~Record the video (section 3)~~ Done (2:59) | | |
 | 4 | ~~Upload the video to YouTube as **Public**~~ Done: https://youtu.be/MAJQzEHcpIs. The official rules require it to be publicly visible on YouTube, so not unlisted and not on Vimeo | | |
-| 5 | Video URL in the README: done. Still open: merge app-3 (recorded on branch `demo/app-3`), redeploy with three apps, push | Kiro | 5 min |
+| 5 | ~~Commit app-3, redeploy with three apps, put the video URL in the README, push~~ Done on Dec 4: app-3 merged into `main`, site redeployed with three apps | | |
 | 6 | Fill in the Devpost form with section 2 | you | 15 min |
 | 7 | Optional: social post with `#KiroweenHackathon26` | you | 5 min |
 
@@ -61,7 +61,7 @@ Most "AI anomaly detection" means uploading your bank statements or production l
   - after every shell command: pick up new apps;
   - on a new `rule-*.ts`: write its property test.
 - **The result:**
-  - 320 tests;
+  - 356 tests;
   - an automated keyboard and ARIA audit;
   - a contrast test over every costume;
   - a browser smoke test proving zero outbound requests;
@@ -168,7 +168,7 @@ pnpm dlx vercel deploy dist-site --project specforge-skeleton --create-if-missin
 
 Use `pnpm dlx`, not `npx`: inside the repo npm refuses to run (`EBADDEVENGINES`) because `package.json` pins pnpm through `devEngines`.
 
-Deployed on Dec 3, 2026 and redeployed on Dec 4 with specs 05–06: **https://specforge-skeleton.vercel.app** (Vercel project `specforge-skeleton`). Each production check ran in headless Chromium with a fresh profile: landing page, both apps under their sub-paths, Shuffle & re-check and Simulate tamper, 0 console errors, 0 CSP violations, 0 outbound requests.
+Deployed on Dec 3, 2026, redeployed on Dec 4 with specs 05–06, and again on Dec 4 with app-3 (Banshee CI Flakiness, three apps in total): **https://specforge-skeleton.vercel.app** (Vercel project `specforge-skeleton`). Each production check ran in headless Chromium with a fresh profile: landing page, both apps under their sub-paths, Shuffle & re-check and Simulate tamper, 0 console errors, 0 CSP violations, 0 outbound requests.
 
 `dist-site/vercel.json` and `dist-site/_headers` set the CSP (`connect-src 'none'`, `frame-ancestors 'none'`), `nosniff`, `no-referrer` and the permissions policy. App URLs end with `/`; for example, `<LIVE_URL>/app-1-vampire-spend-slayer/`.
 
