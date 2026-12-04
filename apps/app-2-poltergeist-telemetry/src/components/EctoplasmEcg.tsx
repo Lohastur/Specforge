@@ -1,4 +1,4 @@
-import { createFlashLimiter, usePrefersReducedMotion } from '@specforge/skeleton-ui';
+import { ScoreFormula, createFlashLimiter, usePrefersReducedMotion } from '@specforge/skeleton-ui';
 import { useEffect, useRef, useState } from 'react';
 import type { ScorePoint } from '../stream/replay';
 import { ECG_VIEWBOX, ecgPath, scoreToY, sweepX } from '../ui/ecgPath';
@@ -8,6 +8,8 @@ export interface EctoplasmEcgProps {
   readonly score: number | null;
   readonly findingCount: number;
   readonly playing: boolean;
+  /** Sum of the findings' integer weights, shown in the live formula (spec 06 REQ-VER-03). */
+  readonly totalWeight?: number | null | undefined;
 }
 
 function bandLabel(score: number): string {
@@ -23,7 +25,7 @@ function bandLabel(score: number): string {
  * motion allowed, and the alert glow on new anomalies goes through the flash
  * limiter (max 3/s).
  */
-export function EctoplasmEcg({ history, score, findingCount, playing }: EctoplasmEcgProps) {
+export function EctoplasmEcg({ history, score, findingCount, playing, totalWeight = null }: EctoplasmEcgProps) {
   const reducedMotion = usePrefersReducedMotion();
   const limiter = useRef(createFlashLimiter({ now: () => performance.now() }));
   const lastFindings = useRef(0);
@@ -73,6 +75,7 @@ export function EctoplasmEcg({ history, score, findingCount, playing }: Ectoplas
       <p className="ecg__caption sf-muted">
         Each blip is a step of the replay; spikes mark new anomalies. {history.length} {history.length === 1 ? 'evaluation' : 'evaluations'} so far.
       </p>
+      <ScoreFormula totalWeight={score === null ? null : totalWeight} />
       <p className="sf-sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>

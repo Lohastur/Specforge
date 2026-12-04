@@ -42,7 +42,8 @@ try {
     run('pnpm install', 'pnpm', ['install', '--no-frozen-lockfile', '--prefer-offline']) &&
     run('generated tests', 'pnpm', ['run', 'test'], appDir) &&
     run('generated typecheck + build', 'pnpm', ['run', 'build'], appDir) &&
-    run('browser check', process.execPath, [join(ROOT, 'scripts', 'browser-check.mjs'), '--serve', appDir, '--click', 'Load sample', '--wait-for', 'Audit ledger · 1 entry', '--timeout', '30000'], ROOT, {
+    // The app evaluates its sample on load (ledger entry #0); the click evaluates it again, so 2 entries.
+    run('browser check', process.execPath, [join(ROOT, 'scripts', 'browser-check.mjs'), '--serve', appDir, '--click', 'Load sample', '--wait-for', 'Audit ledger · 2 entries', '--timeout', '30000'], ROOT, {
       optional: true,
     });
 } catch (error) {

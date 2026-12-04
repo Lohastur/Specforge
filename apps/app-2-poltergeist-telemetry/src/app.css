@@ -255,3 +255,38 @@ body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Schema baselines (spec 06 REQ-APP2-04) ---------- */
+
+.baseline__help {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.baseline__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.baseline__schema {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.baseline__name {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.baseline__meta {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.baseline__row--drift td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent-alert);
+}

@@ -19,10 +19,16 @@
     "react-dom": "^19.3.1"
   },
   "specforge": {
+    "emoji": "__COOKIE_MONSTER_EMOJI__",
+    "accent": "__COOKIE_ACCENT_COLOR__",
+    "input": "JSONL events",
+    "visual": "Haunt Score meter",
+    "output": "Findings list",
+    "preview": "meter",
     "monsterClass": "__COOKIE_MONSTER_CLASS__",
     "smoke": {
       "click": "Load sample",
-      "waitFor": "Audit ledger · 1 entry"
+      "waitFor": "Audit ledger · 2 entries"
     }
   }
 }

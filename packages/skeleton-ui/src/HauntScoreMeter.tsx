@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createFlashLimiter } from './flashLimiter';
 import { usePrefersReducedMotion } from './hooks';
+import { ScoreFormula } from './ScoreFormula';
 
 export interface HauntScoreMeterProps {
   /** null before the first evaluation. */
@@ -8,6 +9,8 @@ export interface HauntScoreMeterProps {
   readonly findingCount: number;
   /** Noun for one finding in the announcement, e.g. "banshee". */
   readonly findingNoun?: string | undefined;
+  /** Sum of the findings' integer weights, shown in the live formula (spec 06 REQ-VER-03). */
+  readonly totalWeight?: number | null | undefined;
 }
 
 export function scoreBand(score: number): string {
@@ -22,7 +25,7 @@ export function scoreBand(score: number): string {
  * one polite live announcement per evaluation, and a single rate-limited pulse
  * when the score rises (skipped under prefers-reduced-motion).
  */
-export function HauntScoreMeter({ score, findingCount, findingNoun = 'anomaly' }: HauntScoreMeterProps) {
+export function HauntScoreMeter({ score, findingCount, findingNoun = 'anomaly', totalWeight = null }: HauntScoreMeterProps) {
   const reducedMotion = usePrefersReducedMotion();
   const limiter = useRef(createFlashLimiter({ now: () => performance.now() }));
   const previous = useRef<number | null>(null);
@@ -58,6 +61,7 @@ export function HauntScoreMeter({ score, findingCount, findingNoun = 'anomaly' }
         </div>
         <span className="sf-meter__band">{score === null ? 'Awaiting data' : scoreBand(value)}</span>
       </div>
+      <ScoreFormula totalWeight={score === null ? null : totalWeight} />
       <p className="sf-sr-only" aria-live="polite" aria-atomic="true">
         {score === null ? 'No data analysed yet.' : `Haunt Score ${value} out of 100: ${scoreBand(value)}. ${findingCount} ${plural} found.`}
       </p>

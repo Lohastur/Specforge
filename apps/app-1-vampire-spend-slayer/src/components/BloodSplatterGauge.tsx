@@ -1,4 +1,4 @@
-import { createFlashLimiter, usePrefersReducedMotion } from '@specforge/skeleton-ui';
+import { ScoreFormula, createFlashLimiter, usePrefersReducedMotion } from '@specforge/skeleton-ui';
 import { useEffect, useRef, useState } from 'react';
 import {
   BAND_LABELS,
@@ -16,6 +16,8 @@ export interface BloodSplatterGaugeProps {
   /** null before the first evaluation. */
   readonly score: number | null;
   readonly findingCount: number;
+  /** Sum of the findings' integer weights, shown in the live formula (spec 06 REQ-VER-03). */
+  readonly totalWeight?: number | null | undefined;
 }
 
 /**
@@ -23,7 +25,7 @@ export interface BloodSplatterGaugeProps {
  * A rising score triggers one short pulse, rate-limited to 3 per second and
  * skipped entirely when the user prefers reduced motion.
  */
-export function BloodSplatterGauge({ score, findingCount }: BloodSplatterGaugeProps) {
+export function BloodSplatterGauge({ score, findingCount, totalWeight = null }: BloodSplatterGaugeProps) {
   const reducedMotion = usePrefersReducedMotion();
   const limiter = useRef(createFlashLimiter({ now: () => performance.now() }));
   const previous = useRef<number | null>(null);
@@ -75,6 +77,7 @@ export function BloodSplatterGauge({ score, findingCount }: BloodSplatterGaugePr
           <span className="gauge__band">{score === null ? 'Awaiting data' : BAND_LABELS[band]}</span>
         </p>
       </div>
+      <ScoreFormula totalWeight={score === null ? null : totalWeight} />
       <p className="sf-sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>

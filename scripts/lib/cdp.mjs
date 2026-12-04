@@ -89,7 +89,7 @@ export async function launch({ chromium = process.env.CHROMIUM ?? 'chromium', wi
       return false;
     };
     const press = async (key, { shift = false } = {}) => {
-      const codes = { Tab: 9, Enter: 13, Space: 32, Escape: 27 };
+      const codes = { Tab: 9, Enter: 13, Space: 32, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
       const base = { key: key === 'Space' ? ' ' : key, code: key, windowsVirtualKeyCode: codes[key], modifiers: shift ? 8 : 0 };
       await send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...(key === 'Enter' ? { text: '\r' } : key === 'Space' ? { text: ' ' } : {}) });
       await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });

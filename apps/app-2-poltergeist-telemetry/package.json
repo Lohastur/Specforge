@@ -18,6 +18,12 @@
     "react-dom": "^19.3.1"
   },
   "specforge": {
+    "emoji": "👻",
+    "accent": "#4ADE80",
+    "input": "JSONL event stream",
+    "visual": "Ectoplasm ECG",
+    "output": "Markdown post-mortem",
+    "preview": "ecg",
     "smoke": {
       "click": "Load seeded stream",
       "waitFor": "60 / 60 events"

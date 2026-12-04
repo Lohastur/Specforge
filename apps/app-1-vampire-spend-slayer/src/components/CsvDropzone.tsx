@@ -8,6 +8,11 @@ export interface CsvDropzoneProps {
   readonly busy: boolean;
   readonly bankWarnings: readonly ParseWarning[];
   readonly usageWarnings: readonly ParseWarning[];
+  /** Whether the usage input is sent to the parser (spec 06 REQ-APP1-07). */
+  readonly useTelemetry: boolean;
+  readonly onUseTelemetryChange: (use: boolean) => void;
+  /** True when the last analysis had no usage records, so the zombie rule had nothing to check. */
+  readonly analysedWithoutTelemetry: boolean;
   readonly onBankChange: (text: string) => void;
   readonly onUsageChange: (text: string) => void;
   readonly onAnalyse: () => void;
@@ -43,6 +48,7 @@ export function CsvDropzone(props: CsvDropzoneProps) {
   const usageId = useId();
   const bankHelpId = useId();
   const usageHelpId = useId();
+  const toggleHelpId = useId();
   const warningCount = props.bankWarnings.length + props.usageWarnings.length;
 
   const readInto = (setter: (text: string) => void) => async (event: ChangeEvent<HTMLInputElement>) => {
@@ -75,6 +81,15 @@ export function CsvDropzone(props: CsvDropzoneProps) {
       </div>
 
       <div className="sf-field">
+        <label className="dropzone__toggle">
+          <input type="checkbox" checked={props.useTelemetry} onChange={(e) => props.onUseTelemetryChange(e.target.checked)} aria-describedby={toggleHelpId} />
+          Use seat/usage telemetry
+        </label>
+        <p id={toggleHelpId} className="dropzone__help sf-muted">
+          {props.useTelemetry
+            ? 'Zombie detection cross-checks charges against this usage data.'
+            : 'Ignored: without usage data the zombie rule reports nothing instead of guessing. Click Hunt vampires to re-run.'}
+        </p>
         <label htmlFor={usageId}>Seat / usage telemetry (optional)</label>
         <p id={usageHelpId} className="dropzone__help sf-muted">
           CSV, JSON or JSONL with vendor, active_seats, days_since_last_login. Needed for zombie detection.
@@ -110,7 +125,8 @@ export function CsvDropzone(props: CsvDropzoneProps) {
       </div>
 
       <p className="dropzone__status" role="status">
-        {warningCount === 0 ? '' : `${warningCount} ${warningCount === 1 ? 'row was' : 'rows were'} skipped while parsing.`}
+        {warningCount === 0 ? '' : `${warningCount} ${warningCount === 1 ? 'row was' : 'rows were'} skipped while parsing. `}
+        {props.analysedWithoutTelemetry ? 'Analysed without usage telemetry: 0 zombie findings by design, no false positives.' : ''}
       </p>
       <WarningList label="Statement" warnings={props.bankWarnings} />
       <WarningList label="Telemetry" warnings={props.usageWarnings} />

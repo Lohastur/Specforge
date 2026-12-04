@@ -123,9 +123,23 @@ async function audit(app) {
     if (noRing.length > 0) problems.push(`no visible focus ring on: ${noRing.map((s) => `${s.tag} "${s.label}"`).join('; ')}`);
     const unreachable = await page.evaluate(`[...document.querySelectorAll(${JSON.stringify(FOCUSABLE)})]
       .filter((e) => !e.dataset.a11yVisited && !e.classList.contains('sf-skip-link') && e.getClientRects().length > 0 && !e.closest('details:not([open]) > :not(summary)'))
+      // A native radio group is one tab stop; the arrow keys move inside it (checked below).
+      .filter((e) => !(e.type === 'radio' && e.name && [...document.getElementsByName(e.name)].some((r) => r.dataset.a11yVisited)))
       .map((e) => e.tagName.toLowerCase() + ' "' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 30) + '"')`);
     if (unreachable.length > 0) problems.push(`not reachable with Tab: ${unreachable.join('; ')}`);
     notes.push(`${stops.length} tab stops, all with a focus ring`);
+
+    // Radio groups: ArrowRight from the focused radio must select the next one.
+    const radioName = await page.evaluate(`[...document.querySelectorAll('input[type=radio][data-a11y-visited]')][0]?.name ?? null`);
+    if (radioName) {
+      await page.evaluate(`[...document.getElementsByName(${JSON.stringify(radioName)})].find((r) => r.checked)?.focus()`);
+      const before = await page.evaluate(`[...document.getElementsByName(${JSON.stringify(radioName)})].findIndex((r) => r.checked)`);
+      await page.press('ArrowRight');
+      await sleep(100);
+      const after = await page.evaluate(`[...document.getElementsByName(${JSON.stringify(radioName)})].findIndex((r) => r.checked)`);
+      if (after === before) problems.push('radio group: ArrowRight did not move the selection');
+      else notes.push('radio group moves with the arrow keys');
+    }
 
     // ---- 3. Reduced motion ----
     await open(page, preview.url, { reducedMotion: true });

@@ -35,9 +35,15 @@ const screenshotPath = flag('--screenshot');
 const timeoutMs = Number(flag('--timeout') ?? 15000);
 const reducedMotion = args.includes('--reduced-motion');
 
+const findButton = (text) => `[...document.querySelectorAll('button')].find((el) => el.textContent.trim() === ${JSON.stringify(text)})`;
 const clickButton = (text) => `(() => {
-  const b = [...document.querySelectorAll('button')].find((el) => el.textContent.trim() === ${JSON.stringify(text)});
+  const b = ${findButton(text)};
   if (!b || b.disabled) return false; b.click(); return true; })()`;
+/** Waits until the button exists and is enabled (apps evaluate on load, sometimes in a worker), then clicks it. */
+async function clickWhenReady(page, text, timeout) {
+  await page.until(`(() => { const b = ${findButton(text)}; return !!b && !b.disabled; })()`, timeout);
+  return page.evaluate(clickButton(text));
+}
 
 async function main() {
   const preview = serveDir ? await startPreview(serveDir) : null;
@@ -61,11 +67,11 @@ async function main() {
     await page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadDir }).catch(() => {});
 
     await open(page, url, { reducedMotion });
-    const clicked = clickText ? await page.evaluate(clickButton(clickText)) : null;
+    const clicked = clickText ? await clickWhenReady(page, clickText, timeoutMs) : null;
     const found = waitFor ? await page.until(`document.body.textContent.includes(${JSON.stringify(waitFor)})`, timeoutMs) : null;
     let thenClicked = null;
     if (thenClick) {
-      thenClicked = await page.evaluate(clickButton(thenClick));
+      thenClicked = await clickWhenReady(page, thenClick, timeoutMs);
       await sleep(1000);
     }
     await sleep(300);

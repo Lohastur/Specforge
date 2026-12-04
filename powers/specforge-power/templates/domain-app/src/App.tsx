@@ -1,17 +1,18 @@
-import { createCounterClock, type AuditEntry } from '@specforge/skeleton-core';
+import { createCounterClock, type AuditEntry, type NormalizedRecord } from '@specforge/skeleton-core';
 import {
   FindingsList,
   HauntScoreMeter,
-  LatencyBadge,
   LedgerDrawer,
   PrivacyBanner,
   RuleRegistryList,
+  TrustBar,
   parseEventJsonl,
   timedEvaluate,
+  type DataSource,
   type ParseWarning,
   type TimedEvaluation,
 } from '@specforge/skeleton-ui';
-import { useCallback, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import sample from './fixtures/sample.jsonl?raw';
 import { discoverDomainRules } from './rules/registry';
 
@@ -22,24 +23,36 @@ export function App() {
   const [warnings, setWarnings] = useState<readonly ParseWarning[]>([]);
   const [evaluation, setEvaluation] = useState<TimedEvaluation | null>(null);
   const [ledger, setLedger] = useState<readonly AuditEntry[]>([]);
+  const [records, setRecords] = useState<readonly NormalizedRecord[]>([]);
+  const [dataSource, setDataSource] = useState<DataSource | null>(null);
   const clock = useRef(createCounterClock(1));
   const ledgerRef = useRef<readonly AuditEntry[]>([]);
+  const autoLoaded = useRef(false);
   const textId = useId();
   const helpId = useId();
 
-  const analyse = useCallback((source: string) => {
-    const parsed = parseEventJsonl(source);
+  const analyse = useCallback((input: string, from: DataSource) => {
+    const parsed = parseEventJsonl(input);
     const timed = timedEvaluate(parsed.records, RULES, clock.current, ledgerRef.current);
     ledgerRef.current = timed.result.ledger;
     setWarnings(parsed.warnings);
+    setRecords(parsed.records);
     setEvaluation(timed);
     setLedger(timed.result.ledger);
+    setDataSource(from);
   }, []);
 
-  const loadSample = () => {
+  const loadSample = useCallback(() => {
     setText(sample);
-    analyse(sample);
-  };
+    analyse(sample, 'sample');
+  }, [analyse]);
+
+  // Results on first paint: the sample is entry #0 of the ledger in every fresh tab (same hash as the MCP server).
+  useEffect(() => {
+    if (autoLoaded.current) return;
+    autoLoaded.current = true;
+    loadSample();
+  }, [loadSample]);
 
   const result = evaluation?.result;
 
@@ -56,8 +69,9 @@ export function App() {
             </h1>
             <p>__COOKIE_TAGLINE__</p>
           </div>
-          <LatencyBadge elapsedMs={evaluation?.elapsedMs ?? null} recordCount={result?.recordCount} />
         </header>
+
+        <TrustBar elapsedMs={evaluation?.elapsedMs ?? null} result={result ?? null} records={records} rules={RULES} source={result ? dataSource : null} />
 
         <PrivacyBanner />
 
@@ -85,7 +99,7 @@ export function App() {
                 <button type="button" className="sf-button" onClick={loadSample}>
                   Load sample
                 </button>
-                <button type="button" className="sf-button sf-button--ghost" onClick={() => analyse(text)} disabled={text.trim() === ''}>
+                <button type="button" className="sf-button sf-button--ghost" onClick={() => analyse(text, 'user')} disabled={text.trim() === ''}>
                   Analyse pasted events
                 </button>
               </div>
@@ -94,7 +108,12 @@ export function App() {
               </p>
             </section>
             <div className="app-side">
-              <HauntScoreMeter score={result?.hauntScore ?? null} findingCount={result?.findings.length ?? 0} findingNoun="__COOKIE_MONSTER_CLASS__" />
+              <HauntScoreMeter
+                score={result?.hauntScore ?? null}
+                findingCount={result?.findings.length ?? 0}
+                findingNoun="__COOKIE_MONSTER_CLASS__"
+                totalWeight={result?.totalWeight ?? null}
+              />
               <RuleRegistryList rules={RULES} findings={result?.findings} />
             </div>
           </div>

@@ -1,13 +1,15 @@
-import { LatencyBadge, LedgerDrawer, PrivacyBanner, RuleRegistryList, type ParseWarning } from '@specforge/skeleton-ui';
+import { LedgerDrawer, PrivacyBanner, RuleRegistryList, TrustBar, type DataSource, type ParseWarning } from '@specforge/skeleton-ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EctoplasmEcg } from './components/EctoplasmEcg';
 import { PostMortemPanel } from './components/PostMortemPanel';
+import { SchemaBaselinePanel } from './components/SchemaBaselinePanel';
 import { StreamConsole, type Speed } from './components/StreamConsole';
 import { createTelemetryFixture } from './fixtures/seededFixture';
 import { parseTelemetryJsonl } from './parsers/jsonlParser';
 import { buildPostMortem } from './report/postMortem';
 import { discoverDomainRules } from './rules/registry';
-import { createPlayer, createReplay, type ReplayState } from './stream/replay';
+import { createPlayer, createReplay, windowAt, type ReplayState } from './stream/replay';
+import { schemaBaselines } from './ui/schemaBaselines';
 
 const RULES = discoverDomainRules();
 
@@ -18,6 +20,8 @@ export function App() {
   const [warnings, setWarnings] = useState<readonly ParseWarning[]>([]);
   const [speed, setSpeed] = useState<Speed>(15);
   const [playing, setPlaying] = useState(false);
+  const [source, setSource] = useState<DataSource | null>(null);
+  const autoLoaded = useRef(false);
 
   const player = useMemo(
     () =>
@@ -46,10 +50,11 @@ export function App() {
   }, [player]);
 
   const load = useCallback(
-    (source: string, autoplay: boolean) => {
+    (input: string, autoplay: boolean, from: DataSource) => {
       pause();
-      const parsed = parseTelemetryJsonl(source);
+      const parsed = parseTelemetryJsonl(input);
       setWarnings(parsed.warnings);
+      setSource(from);
       setState(replay.current.load(parsed.records));
       if (autoplay && parsed.records.length > 0) play(speed);
     },
@@ -59,7 +64,18 @@ export function App() {
   const loadFixture = useCallback(() => {
     const fixture = createTelemetryFixture();
     setText(fixture);
-    load(fixture, true);
+    load(fixture, true, 'seeded');
+  }, [load]);
+
+  // Results on first paint (spec 06 REQ-UX-01): load the seeded stream and evaluate it once, without
+  // autoplay, so its audit entry is #0 in every fresh tab (the same hash the MCP server returns).
+  useEffect(() => {
+    if (autoLoaded.current) return;
+    autoLoaded.current = true;
+    const fixture = createTelemetryFixture();
+    setText(fixture);
+    load(fixture, false, 'seeded');
+    setState(replay.current.toEnd());
   }, [load]);
 
   const changeSpeed = (next: Speed) => {
@@ -68,6 +84,8 @@ export function App() {
   };
 
   const result = state.result;
+  const evaluated = useMemo(() => windowAt(state.events, state.cursor), [state.events, state.cursor]);
+  const baselines = useMemo(() => schemaBaselines(evaluated, result?.findings ?? []), [evaluated, result]);
   const markdown = useMemo(
     () => (result ? buildPostMortem({ result, ledger: state.ledger, eventsReceived: state.cursor, eventsTotal: state.events.length }) : null),
     [result, state.ledger, state.cursor, state.events.length],
@@ -86,8 +104,9 @@ export function App() {
             </h1>
             <p>Explainable, LLM-free detection of retry storms, heartbeat flatlines and schema drift in webhook and event streams.</p>
           </div>
-          <LatencyBadge elapsedMs={state.elapsedMs} recordCount={result?.recordCount} />
         </header>
+
+        <TrustBar elapsedMs={state.elapsedMs} result={result} records={evaluated} rules={RULES} source={result ? source : null} />
 
         <PrivacyBanner detail="Event logs are replayed and scored on this device. Nothing is uploaded." />
 
@@ -103,7 +122,7 @@ export function App() {
               speed={speed}
               onSpeedChange={changeSpeed}
               onLoadFixture={loadFixture}
-              onLoadText={() => load(text, false)}
+              onLoadText={() => load(text, false, 'user')}
               onPlay={() => play(speed)}
               onPause={pause}
               onStep={() => setState(replay.current.step(1))}
@@ -117,11 +136,18 @@ export function App() {
               }}
             />
             <div className="app-side">
-              <EctoplasmEcg history={state.history} score={result?.hauntScore ?? null} findingCount={result?.findings.length ?? 0} playing={playing} />
+              <EctoplasmEcg
+                history={state.history}
+                score={result?.hauntScore ?? null}
+                findingCount={result?.findings.length ?? 0}
+                totalWeight={result?.totalWeight ?? null}
+                playing={playing}
+              />
               <RuleRegistryList rules={RULES} findings={result?.findings} />
             </div>
           </div>
 
+          <SchemaBaselinePanel views={baselines} />
           <PostMortemPanel markdown={markdown} findingCount={result?.findings.length ?? 0} auditHash={result?.auditEntry.hash ?? null} />
           <LedgerDrawer ledger={state.ledger} />
         </main>

@@ -232,6 +232,47 @@ a {
   font-size: 0.9rem;
 }
 
+/* ---------- Verification strip, score formula (spec 06) ---------- */
+
+.sf-trust {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--surface-card);
+}
+
+.sf-trust__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sf-trust__help {
+  font-size: 0.85rem;
+  flex: 1 1 18rem;
+}
+
+.sf-trust__result {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.sf-trust__result:empty {
+  display: none;
+}
+
+.sf-formula {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
 .sf-badge {
   display: inline-flex;
   align-items: center;
@@ -310,6 +351,24 @@ a {
 .sf-ledger summary {
   cursor: pointer;
   font-weight: 700;
+}
+
+.sf-ledger__tamper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.sf-ledger__tamper-status {
+  margin: 0;
+  flex: 1 1 20rem;
+  font-size: 0.9rem;
+}
+
+.sf-ledger__row--edited td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent-alert);
 }
 
 .sf-table-wrap {
