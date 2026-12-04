@@ -71,7 +71,7 @@ Depends on: specs 01–03. Spec 05 reuses REQ-VER-02 (`inspectLedgerChain`) and 
   - the keys that have drift findings, highlighted, with the finding's explanation.
 
   The panel and `rule-schema-drift.ts` SHALL use the same functions (`payloadEvents`, `deriveBaseline`), so the panel cannot disagree with the rule.
-- **REQ-APP2-05 (ECG event markers, P2):** The ECG SHALL mark each new finding with a glyph per rule (storm, flatline, drift) and a text legend. The markers SHALL go through `createFlashLimiter()` and SHALL add no motion under reduced motion.
+- **REQ-APP2-05 (ECG event markers, P2):** The ECG SHALL mark each new finding with a glyph per rule (storm ⚡, flatline ♥, drift ◆) in a lane under the trace, aligned with the step's spike, plus a text legend with the count per rule. The markers SHALL be static (no animation, so they add no flashes and nothing changes under reduced motion); the existing alert glow stays behind `createFlashLimiter()`.
 
 ### 2.4 Landing page (`scripts/build-site.mjs` → `dist-site/index.html`)
 - **REQ-LAND-01 (Above the fold):** At 1280×720 without scrolling, the landing page SHALL show:
@@ -216,7 +216,7 @@ Priorities: **P0** is needed for the demo. **P1** is done if time allows, in the
 - [x] **6.7 (P1)** App 1: drain KPI, filters and telemetry toggle (tests 6, 8, 9 in `test/ui/drain.test.ts`). Browser: fixture total $413.87 = $90.00 fee creep + $311.88 zombies + $11.99 duplicate refund; with telemetry off, 0 zombie cards and the same fee-creep and duplicate cards. `pnpm a11y` now treats a radio group as one tab stop and checks that the arrow keys move it.
 - [x] **6.8 (P1)** App 2: schema baseline inspector (test 10 in `test/ui/schemaBaselines.test.ts`). Seeded stream: `order.created` baseline of 5 keys from `evt-0003…evt-0014`, `amountCents` (number → string) and `currency` (missing) flagged.
 - [x] **6.9 (P1)** App 1: Copy dispute summary (test 7).
-- [ ] **6.10 (P2)** ECG event markers (REQ-APP2-05) and the `← All apps` link (REQ-LAND-06).
+- [x] **6.10 (P2)** ECG event markers (REQ-APP2-05: `ecgMarkers()` with properties in `test/ui/ecgPath.test.ts`; the seeded replay marks all 3 rules) and the `← All apps` link (REQ-LAND-06: `build-site.mjs` adds a `specforge-site-root` meta to each copied app; `SiteBackLink` renders only when it is present, and `pnpm build:site --check` asserts the link on every app).
 - [x] **6.11 (P0) Exit gate:** checks and redeploy done on 2026-12-04 00:50 Bogotá (live site re-checked in a fresh headless profile: 0 errors, 0 outbound); new screenshots in `docs/evidence/` (`landing.png`, `app-1-vampire-spend-slayer.png`, `app-2-poltergeist-telemetry.png`, 1280×800).
   - `CI=true pnpm test`, `pnpm typecheck`, `pnpm smoke:browser`, `pnpm a11y`, `pnpm smoke:template` and `pnpm build:site` all green;
   - new screenshots in `docs/evidence/`;

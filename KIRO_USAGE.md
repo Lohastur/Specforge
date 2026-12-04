@@ -115,7 +115,7 @@ Mutation checks confirmed the properties fail when the code is wrong:
 ## Verification commands
 | Command | What it proves |
 | :--- | :--- |
-| `CI=true pnpm test` | 316 tests: core (17), ui (18), app-1 (42), app-2 (52), mcp-server (49), scripts (138) |
+| `CI=true pnpm test` | 320 tests: core (17), ui (19), app-1 (42), app-2 (54), mcp-server (49), scripts (139) |
 | `pnpm typecheck && pnpm build` | Zero TypeScript errors; production builds with the CSP |
 | `pnpm smoke:browser` | Each app's fixture in headless Chromium: 0 console errors, 0 CSP violations, 0 outbound requests, engine under 100 ms (first evaluation on page load 3.4–4.6 ms, repeats 0.4–0.7 ms; see the README benchmarks) |
 | `pnpm a11y` | Keyboard-only operation, focus rings, radio groups, ARIA, reduced motion |

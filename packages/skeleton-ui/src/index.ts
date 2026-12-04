@@ -19,6 +19,7 @@ export { HauntScoreMeter, scoreBand } from './HauntScoreMeter';
 export type { HauntScoreMeterProps } from './HauntScoreMeter';
 export { FindingsList } from './FindingsList';
 export type { FindingsListProps } from './FindingsList';
+export { SITE_ROOT_META, SiteBackLink, siteRootHref } from './SiteBackLink';
 export { TrustBar } from './TrustBar';
 export type { TrustBarProps } from './TrustBar';
 export { ScoreFormula } from './ScoreFormula';

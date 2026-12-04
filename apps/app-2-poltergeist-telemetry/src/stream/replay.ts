@@ -1,4 +1,4 @@
-import { createCounterClock, type AnomalyRule, type AuditEntry, type EvaluationResult, type LogicalClock, type NormalizedRecord } from '@specforge/skeleton-core';
+import { compareStrings, createCounterClock, type AnomalyRule, type AuditEntry, type EvaluationResult, type LogicalClock, type NormalizedRecord } from '@specforge/skeleton-core';
 import { timedEvaluate } from '@specforge/skeleton-ui';
 
 /** The sliding window: the replay evaluates at most this many of the most recent events. */
@@ -11,6 +11,15 @@ export interface ScorePoint {
   readonly findingCount: number;
   /** Timestamp of the newest event in the window. */
   readonly at: number;
+  /** Findings per rule id at this point, for the ECG's rule markers (spec 06 REQ-APP2-05). */
+  readonly ruleCounts?: Readonly<Record<string, number>>;
+}
+
+/** Findings per rule id, with keys in sorted order so the object is canonical. */
+export function countByRule(findings: readonly { readonly ruleId: string }[]): Readonly<Record<string, number>> {
+  const counts = new Map<string, number>();
+  for (const f of findings) counts.set(f.ruleId, (counts.get(f.ruleId) ?? 0) + 1);
+  return Object.fromEntries([...counts].sort(([a], [b]) => compareStrings(a, b)));
 }
 
 export interface ReplayState {
@@ -56,7 +65,13 @@ export function createReplay(rules: readonly AnomalyRule[], clock: LogicalClock 
     const window = windowAt(state.events, cursor);
     const { result, elapsedMs } = timedEvaluate(window, rules, clock, state.ledger);
     const newest = window.reduce((max, r) => Math.max(max, r.timestamp), -Infinity);
-    const point: ScorePoint = { cursor, hauntScore: result.hauntScore, findingCount: result.findings.length, at: Number.isFinite(newest) ? newest : 0 };
+    const point: ScorePoint = {
+      cursor,
+      hauntScore: result.hauntScore,
+      findingCount: result.findings.length,
+      at: Number.isFinite(newest) ? newest : 0,
+      ruleCounts: countByRule(result.findings),
+    };
     return { ...state, cursor, result, elapsedMs, ledger: result.ledger, history: [...state.history, point] };
   };
 

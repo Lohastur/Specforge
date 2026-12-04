@@ -3,6 +3,7 @@ import {
   LedgerDrawer,
   PrivacyBanner,
   RuleRegistryList,
+  SiteBackLink,
   TrustBar,
   timedEvaluate,
   type DataSource,
@@ -98,6 +99,7 @@ export function App() {
       <div className="sf-shell">
         <header className="sf-header">
           <div>
+            <SiteBackLink />
             <h1>
               <span aria-hidden="true">🧛 </span>Vampire Spend Slayer
             </h1>

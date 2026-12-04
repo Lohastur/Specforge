@@ -112,6 +112,14 @@ a {
   color: var(--text-muted);
 }
 
+/* Back to the landing page, only on the assembled static site (spec 06 REQ-LAND-06). */
+.sf-back {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  color: var(--accent-text);
+  font-size: 0.9rem;
+}
+
 .sf-grid {
   display: grid;
   gap: 1.25rem;

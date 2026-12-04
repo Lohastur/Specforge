@@ -220,6 +220,17 @@ Monster: banshee</code></pre>
 `;
 }
 
+export const SITE_ROOT_META = 'specforge-site-root';
+
+/** Adds the site-root meta right after <meta charset>, keeping the CSP meta first. */
+export function withSiteRootMeta(html) {
+  if (html.includes(`name="${SITE_ROOT_META}"`)) return html;
+  const tag = `<meta name="${SITE_ROOT_META}" content="../" />`;
+  const charset = /<meta charset="[^"]*"\s*\/?>/i.exec(html);
+  if (charset) return html.replace(charset[0], `${charset[0]}\n    ${tag}`);
+  return html.replace(/<\/head>/i, `    ${tag}\n  </head>`);
+}
+
 export function hostConfig() {
   const headers = Object.entries(SECURITY_HEADERS).map(([key, value]) => ({ key, value }));
   const vercel = { trailingSlash: true, cleanUrls: false, headers: [{ source: '/(.*)', headers }] };
@@ -237,7 +248,13 @@ export function assembleSite({ outDir = join(ROOT, 'dist-site'), root = ROOT } =
   const infos = apps.map(appInfo);
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
-  apps.forEach((app, i) => cpSync(join(app.dir, 'dist'), join(outDir, infos[i].slug), { recursive: true }));
+  apps.forEach((app, i) => {
+    const target = join(outDir, infos[i].slug);
+    cpSync(join(app.dir, 'dist'), target, { recursive: true });
+    // Tells the app it is part of the site, so it shows "← All apps" (spec 06 REQ-LAND-06).
+    const index = join(target, 'index.html');
+    writeFileSync(index, withSiteRootMeta(readFileSync(index, 'utf8')));
+  });
   writeFileSync(join(outDir, 'index.html'), landingPage(infos));
   const { vercel, cloudflare } = hostConfig();
   writeFileSync(join(outDir, 'vercel.json'), `${JSON.stringify(vercel, null, 2)}\n`);
@@ -305,6 +322,7 @@ async function checkSite(outDir, apps) {
         problems.push(`${app.slug}: did not render under its sub-path`);
         continue;
       }
+      if (!(await page.evaluate(`!!document.querySelector('a.sf-back[href="../"]')`))) problems.push(`${app.slug}: no "← All apps" link`);
       if (smoke.click) {
         await page.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === ${JSON.stringify(smoke.click)})?.click()`);
         if (smoke.waitFor && !(await page.until(`document.body.textContent.includes(${JSON.stringify(smoke.waitFor)})`, 30000))) problems.push(`${app.slug}: "${smoke.waitFor}" never appeared`);

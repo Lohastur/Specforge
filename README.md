@@ -32,7 +32,7 @@ In a terminal:
 ```bash
 git clone https://github.com/Lohastur/Specforge.git && cd Specforge
 pnpm install
-CI=true pnpm test        # 316 tests, including 8 engine properties × 1,000 fast-check runs (seed 20261031)
+CI=true pnpm test        # 320 tests, including 8 engine properties × 1,000 fast-check runs (seed 20261031)
 pnpm smoke:template      # scaffolds a throwaway app, tests, builds and browser-checks it (needs Chromium), then removes it
 ```
 
@@ -96,7 +96,7 @@ Measured on 2026-12-04, AMD Ryzen 7 5700G (16 threads), Linux, Node 26.14, Chrom
 | What | Result |
 | :--- | :--- |
 | Engine property suite (8 properties × 1,000 runs, plus purity checks) | 1.9 s |
-| Full test suite, `CI=true pnpm test` (316 tests) | 6.3 s |
+| Full test suite, `CI=true pnpm test` (320 tests) | 6.3–6.6 s |
 | Engine time in the browser, first evaluation on page load | 3.4–4.6 ms (App 1, 48 records) · 3.9–4.3 ms (App 2, 60 events) |
 | Engine time in the browser, repeat evaluation | 0.4–0.7 ms |
 | Scaffold a new app (`scaffold-cookie.mjs`, 15 files) | 2.9 ms |

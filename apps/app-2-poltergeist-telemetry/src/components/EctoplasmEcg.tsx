@@ -1,7 +1,15 @@
 import { ScoreFormula, createFlashLimiter, usePrefersReducedMotion } from '@specforge/skeleton-ui';
 import { useEffect, useRef, useState } from 'react';
 import type { ScorePoint } from '../stream/replay';
-import { ECG_VIEWBOX, ecgPath, scoreToY, sweepX } from '../ui/ecgPath';
+import { ECG_VIEWBOX, ecgMarkers, ecgPath, scoreToY, sweepX } from '../ui/ecgPath';
+
+/** Glyph and label per rule. Shapes differ, so the markers do not rely on colour. */
+const RULE_MARKS: Readonly<Record<string, readonly [glyph: string, label: string]>> = {
+  'rule-retry-storm': ['⚡', 'Retry storm'],
+  'rule-heartbeat-flatline': ['♥', 'Heartbeat flatline'],
+  'rule-schema-drift': ['◆', 'Schema drift'],
+};
+const mark = (ruleId: string) => RULE_MARKS[ruleId] ?? (['•', ruleId] as const);
 
 export interface EctoplasmEcgProps {
   readonly history: readonly ScorePoint[];
@@ -38,6 +46,8 @@ export function EctoplasmEcg({ history, score, findingCount, playing, totalWeigh
   }, [findingCount, reducedMotion]);
 
   const value = score ?? 0;
+  const markers = ecgMarkers(history);
+  const latestCounts = history[history.length - 1]?.ruleCounts ?? {};
   const announcement =
     score === null
       ? 'No events received yet.'
@@ -72,6 +82,27 @@ export function EctoplasmEcg({ history, score, findingCount, playing, totalWeigh
         </svg>
         {glow > 0 && <div key={glow} className="ecg__glow" aria-hidden="true" />}
       </div>
+      {/* Static markers (no animation, so no flashes): which rule fired at which step. */}
+      <div className="ecg__lane" aria-hidden="true">
+        {markers.map((m) => (
+          <span
+            key={`${m.x}-${m.ruleId}`}
+            className="ecg__marker"
+            style={{ left: `${(m.x / ECG_VIEWBOX.width) * 100}%`, marginLeft: `${m.stack * 1.1 - 0.4}rem` }}
+            title={mark(m.ruleId)[1]}
+          >
+            {mark(m.ruleId)[0]}
+          </span>
+        ))}
+      </div>
+      <ul className="ecg__legend" aria-label="Anomalies by rule">
+        {Object.keys(RULE_MARKS).map((ruleId) => (
+          <li key={ruleId}>
+            <span aria-hidden="true">{mark(ruleId)[0]} </span>
+            {mark(ruleId)[1]}: {latestCounts[ruleId] ?? 0}
+          </li>
+        ))}
+      </ul>
       <p className="ecg__caption sf-muted">
         Each blip is a step of the replay; spikes mark new anomalies. {history.length} {history.length === 1 ? 'evaluation' : 'evaluations'} so far.
       </p>

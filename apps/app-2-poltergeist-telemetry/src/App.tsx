@@ -1,4 +1,4 @@
-import { LedgerDrawer, PrivacyBanner, RuleRegistryList, TrustBar, type DataSource, type ParseWarning } from '@specforge/skeleton-ui';
+import { LedgerDrawer, PrivacyBanner, RuleRegistryList, SiteBackLink, TrustBar, type DataSource, type ParseWarning } from '@specforge/skeleton-ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EctoplasmEcg } from './components/EctoplasmEcg';
 import { PostMortemPanel } from './components/PostMortemPanel';
@@ -99,6 +99,7 @@ export function App() {
       <div className="sf-shell">
         <header className="sf-header">
           <div>
+            <SiteBackLink />
             <h1>
               <span aria-hidden="true">👻 </span>Poltergeist Telemetry
             </h1>

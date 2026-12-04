@@ -5,6 +5,7 @@ import {
   LedgerDrawer,
   PrivacyBanner,
   RuleRegistryList,
+  SiteBackLink,
   TrustBar,
   parseEventJsonl,
   timedEvaluate,
@@ -64,6 +65,7 @@ export function App() {
       <div className="sf-shell">
         <header className="sf-header">
           <div>
+            <SiteBackLink />
             <h1>
               <span aria-hidden="true">__COOKIE_MONSTER_EMOJI__ </span>__COOKIE_APP_TITLE__
             </h1>

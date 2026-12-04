@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { NEUTRAL_ACCENT, REPO_URL, SECURITY_HEADERS, assembleSite, cardMeta, hostConfig, landingPage } from '../build-site.mjs';
+import { NEUTRAL_ACCENT, REPO_URL, SECURITY_HEADERS, SITE_ROOT_META, assembleSite, cardMeta, hostConfig, landingPage, withSiteRootMeta } from '../build-site.mjs';
 import { ROOT, isBuildableApp, listWorkspacePackages } from '../lib/workspace.mjs';
 
 const apps = listWorkspacePackages(ROOT).filter(isBuildableApp);
@@ -24,6 +24,11 @@ describe('static site assembly (Wave 4)', () => {
         expect(url).toMatch(/^\.\//);
         expect(existsSync(join(outDir, a.slug, url))).toBe(true);
       }
+    }
+    for (const a of listed) {
+      // Only the copies in the site carry the meta that turns on "← All apps"; the app's own dist does not.
+      expect(readFileSync(join(outDir, a.slug, 'index.html'), 'utf8')).toContain(`<meta name="${SITE_ROOT_META}" content="../" />`);
+      expect(readFileSync(join(apps.find((p) => p.name === a.name).dir, 'dist', 'index.html'), 'utf8')).not.toContain(SITE_ROOT_META);
     }
     expect(JSON.parse(readFileSync(join(outDir, 'vercel.json'), 'utf8')).trailingSlash).toBe(true);
     expect(readFileSync(join(outDir, '_headers'), 'utf8')).toContain("connect-src 'none'");
@@ -51,6 +56,16 @@ describe('static site assembly (Wave 4)', () => {
     expect(html).toContain(`style="--card-accent: ${NEUTRAL_ACCENT}"`);
     expect(html).not.toContain('display:none');
     expect(html.match(/class="flow"/g)).toHaveLength(1);
+  });
+
+  it('withSiteRootMeta adds the meta once, after the charset, and keeps the CSP meta first (REQ-LAND-06)', () => {
+    const html = '<head>\n    <meta http-equiv="Content-Security-Policy" content="x">\n    <meta charset="UTF-8" />\n  </head>';
+    const once = withSiteRootMeta(html);
+    expect(withSiteRootMeta(once)).toBe(once);
+    expect(once.match(new RegExp(SITE_ROOT_META, 'g'))).toHaveLength(1);
+    expect(once.indexOf('Content-Security-Policy')).toBeLessThan(once.indexOf(SITE_ROOT_META));
+    expect(once.indexOf('charset')).toBeLessThan(once.indexOf(SITE_ROOT_META));
+    expect(withSiteRootMeta('<head></head>')).toContain(`<meta name="${SITE_ROOT_META}" content="../" />`);
   });
 
   it('cardMeta keeps only valid values', () => {
