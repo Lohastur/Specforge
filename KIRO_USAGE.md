@@ -12,7 +12,7 @@ Kiro built this repository from a [PRD](docs/prd.md) and four specs in about 9 h
 
 ## Specs → code
 Each spec's tasks are ticked in place, with notes where the implementation settled something the spec left open:
-- **01-backend-core.** The engine, plus 5 properties × 1000 runs (`seed 20261031`) in about 1 s. `AuditEntry` gained `recordCount` (required by REQ-CORE-05 but missing from the interface) and `findingsDigest`, so the ledger also detects edited findings.
+- **01-backend-core.** The engine, plus 5 properties × 1000 runs (`seed 20261031`) in about 1 s (spec 06 later added three more for `inspectLedgerChain`; the suite now takes 1.9 s). `AuditEntry` gained `recordCount` (required by REQ-CORE-05 but missing from the interface) and `findingsDigest`, so the ledger also detects edited findings.
 - **02-frontend-apps.** Both apps. §4.2.1 pins down what the spec left open: how a retry storm "run" ends (any success, 4xx counts as success), whether the 60 s window is inclusive (it is), which heartbeat's interval applies (the earlier one), and what the schema-drift "per-key cap" means (one finding per schema and key).
 - **03-design-system.** Tokens plus `--accent-text`, `--accent-contrast` and `--surface-raised`, which the contrast tests showed were needed.
 - **04-observability.** The Power, the scaffold script and the 35 s rehearsal. REQ-DEV-01 was added for the local-first workflow.
@@ -70,7 +70,7 @@ All four hooks are v1 JSON (`version`, `hooks[].trigger/matcher/action`) and val
   - Replaces TSX-safe `__COOKIE_*__` tokens, so JSX `style={{ }}` is never touched.
   - Validates every input and refuses to overwrite.
   - Writes to a staging folder and renames it into place, so the sync hook never sees half an app.
-  - Takes 2–3 ms for 12 files.
+  - Takes about 3 ms for 15 files (12 before the template gained `headless.ts` and the verification controls).
 - **Template safety net.** `test/rules.contract.test.ts` checks every future rule for integer weights, order invariance and determinism, even if the agent hook never runs.
 - **Rehearsal** (`docs/evidence/app-3-rehearsal.md`): scaffold, serve, rule, generated test, 11 tests green and rebuild took **35 s** end to end. Sample result: Haunt Score 59, 3 flaky jobs.
 - **Template check.** `pnpm smoke:template` repeats the pipeline without Kiro and requires `pnpm-lock.yaml` to come back byte-identical.

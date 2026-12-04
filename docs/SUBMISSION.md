@@ -3,7 +3,7 @@
 **Deadline:** Fri Dec 4, 2026, 2:00 PM PT (17:00 Bogotá, 22:00 UTC), from the official rules at [kiroween.devpost.com/rules](https://kiroween.devpost.com/rules).
 
 **Eligibility:**
-- Only projects built during the Submission Period (Oct 30 – Dec 4) count. This repo's history runs from Dec 2 to Dec 3, 2026.
+- Only projects built during the Submission Period (Oct 30 – Dec 4) count. This repo's history runs from Dec 2 to Dec 4, 2026.
 - Skeleton Crew asks for one template with two distinct apps built from it ([kiroween.devpost.com](https://kiroween.devpost.com/)).
 - The rules page blocks automated reads, so check the submission form fields there before you submit.
 
@@ -23,7 +23,7 @@
 
 **Project name:** SpecForge Chaos Skeleton
 
-**Tagline:** One deterministic, LLM-free anomaly engine that runs 100% in your browser, wearing a new monster costume for every domain. A new app from a prompt in about a minute.
+**Tagline:** One deterministic, LLM-free anomaly engine that runs 100% in your browser, wearing a new monster costume for every domain. Every claim is checkable in one click, and a new app takes about a minute from a prompt or an MCP call.
 
 **Category:** Skeleton Crew
 
@@ -46,11 +46,13 @@ Most "AI anomaly detection" means uploading your bank statements or production l
   - A Node cookiecutter writes the shell in about 3 ms at no credit cost, with a light or dark palette that always meets WCAG AA.
   - The agent writes one rule, and hooks test, build and serve the app.
   - In the demo, Banshee CI Flakiness goes from prompt to verified app in under a minute.
+- **Check it in the browser:** every app evaluates its seeded data on arrival. **Shuffle & re-check** re-runs a seeded permutation and shows the same score, digest and hash; **Simulate tamper** edits a copy of the audit ledger and shows exactly where the chain breaks; the formula is printed under each score with the live numbers.
+- **MCP server:** `specforge` (stdio) lets any Kiro chat score a dataset with an app's real rules, scaffold a new app or verify a ledger. For a seeded fixture it returns the same audit hash as a fresh browser tab.
 - **Privacy:** every build ships a CSP with `connect-src 'none'`. A headless-browser test fails on any outbound request.
 
 ### How we built it
-- **Specs first.** Four specs in `.kiro/specs` hold EARS requirements, correctness properties and task lists, worked through in four waves.
-  - The engine has 5 fast-check properties at 1000 runs each with a fixed seed: order invariance, idempotency, bounds, monotonicity and tamper evidence.
+- **Specs first.** Six specs in `.kiro/specs` hold EARS requirements, design decisions, correctness properties and task lists. Specs 05 (MCP server) and 06 (in-browser verification) were written before their code.
+  - The engine's five invariants (order invariance, idempotency, bounds, monotonicity, tamper evidence) are checked by 8 fast-check properties at 1,000 runs each with a fixed seed.
   - Every rule has its own property test.
 - **Local first.** `pnpm bootstrap` installs, builds and serves every app on the next free port with `vite preview`, so we test the production build with its CSP.
 - **Hooks keep the loop going.** Kiro hooks drive the same script:
@@ -59,14 +61,14 @@ Most "AI anomaly detection" means uploading your bank statements or production l
   - after every shell command: pick up new apps;
   - on a new `rule-*.ts`: write its property test.
 - **The result:**
-  - 237 tests;
+  - 320 tests;
   - an automated keyboard and ARIA audit;
   - a contrast test over every costume;
   - a browser smoke test proving zero outbound requests;
   - a static site that runs every app under its own sub-path.
 
 ### How we used Kiro
-- **Specs:** `.kiro/specs/01…04` hold the requirements and properties; tasks are ticked in place with notes where the code settled open questions.
+- **Specs:** `.kiro/specs/01…06` hold the requirements and properties; tasks are ticked in place with notes where the code settled open questions.
 - **Steering:** `.kiro/steering/00…04` cover these rules:
   - engine purity: no `Date.now`, `fetch` or `Math.random`;
   - order invariance;
@@ -79,6 +81,7 @@ Most "AI anomaly detection" means uploading your bank statements or production l
   - The command hooks ran tests and rebuilds more than 30 times at zero credits.
   - Evidence is in `docs/evidence/`.
 - **Power:** `specforge-power` holds the `scaffold-domain` skill, the rule contract, the template and the cookiecutter. It is the template's extension point: rehearsals produced apps in 35 s and 62 s.
+- **MCP:** `.kiro/settings/mcp.json` registers the `specforge` server. It loads each app's own rules through Vite, so Kiro can score `samples/poltergeist-black-friday.jsonl` from the terminal and get the documented Haunt Score 90. The read-only tools are auto-approved; scaffolding asks first.
 
 Details: `KIRO_USAGE.md`.
 
@@ -88,7 +91,8 @@ Details: `KIRO_USAGE.md`.
 - **Accessibility under generated colours.** fast-check found accent colours where the generated button text reached only 4.49:1. The contrast test found two more pairs at 4.46:1 and 4.41:1. All three were fixed, and a palette deriver now guarantees AA for any colour.
 
 ### Accomplishments that we're proud of
-- **A new app from a prompt in about a minute.** It comes with tests, an AA palette and a production build, and the agent writes only the domain rule.
+- **A new app from a prompt in about a minute.** It comes with tests, an AA palette, the verification controls and a production build, and the agent writes only the domain rule.
+- **Same answer in the terminal and the browser.** The MCP tool and a fresh tab produce the same audit hash for each seeded fixture, pinned by parity tests.
 - **Real bugs found by properties.** The palette bug above was caught by a property test, not by a planted example.
 - **Scaling, measured:** eight apps served and verified at once (`docs/scaling-review.md`).
 
@@ -101,14 +105,14 @@ Kiro is fastest when the deterministic work leaves the agent. Scaffolding, tests
 - Custom visuals per domain, generated from the prompt.
 
 ### Built with
-TypeScript, React 19, Vite 8, Vitest, fast-check, Node.js, pnpm, Kiro (specs, steering, hooks, powers).
+TypeScript, React 19, Vite 8, Vitest, fast-check, Node.js, pnpm, Model Context Protocol, Kiro (specs, steering, hooks, powers, MCP).
 
 ## 3. Video (under 3 minutes)
 
 ### Before recording
 1. Start from a clean tree with no `apps/app-3-*`: `git status`.
 2. Run `pnpm bootstrap`. App 1 should be on :5173 and App 2 on :5174.
-3. Open Kiro (IDE or CLI) in the repo and import `powers/specforge-power`. The four hooks should be listed.
+3. Open Kiro (IDE or CLI) in the repo and import `powers/specforge-power`. The four hooks should be listed, and `/mcp` should show `specforge` with 3 tools.
 4. Browser at 110–125 % zoom, one window, other tabs closed.
 5. Recorder: OBS (`obs`) or `gpu-screen-recorder -w screen -f 30 -o demo.mp4`. Both are installed.
 
@@ -116,14 +120,25 @@ TypeScript, React 19, Vite 8, Vitest, fast-check, Node.js, pnpm, Kiro (specs, st
 
 | Time | Show | Say (summary) |
 | :--- | :--- | :--- |
-| 0:00–0:25 | README architecture diagram, then the privacy banner | One explainable, LLM-free engine, 100% in the browser; the skeleton is the product |
-| 0:25–1:05 | App 1 → **Load seeded fixture** → gauge 84 → Slay Cards → latency badge (~3 ms) → **Audit ledger: chain verified** | Fee creep, duplicate, zombie subscriptions, with exact dollars; every score is reproducible and hashed |
-| 1:05–1:40 | App 2 → **Load seeded stream** → **▶ Play** → ECG pulses → post-mortem → **Download .md** | Same engine, a streaming input and a different output, with the SHA-256 chain in the report |
-| 1:40–2:35 | Kiro: paste the prompt below → scaffold `elapsedMs` → shell hook serves :5175 → agent writes `rule-flaky-retry.ts` → `PostFileCreate` → test → "Tests ✓" → refresh → **Load sample** → score 59, 3 flaky jobs | A third app from a prompt in under a minute; only the rule costs credits |
-| 2:35–2:55 | `KIRO_USAGE.md`, then the repo, then the live URL | Specs, steering, hooks, Power; MIT, local-first |
+| 0:00–0:20 | Landing page: hero, fact badges, the two app cards; DevTools → Network empty | One explainable, LLM-free engine, 100% in the browser; the skeleton is the product |
+| 0:20–0:55 | App 1 (already scored on load: 84) → **Shuffle & re-check** (identical) → Recoverable drain $413.87 → uncheck **Use seat/usage telemetry** → **Hunt vampires** (0 zombies) → a Slay Card | Fee creep, duplicates and zombies with exact dollars; order invariance proven live; no telemetry, no guessing |
+| 0:55–1:30 | **← All apps** → App 2 → **Load seeded stream** → ECG markers ⚡ ♥ ◆ → Schema baselines → **Audit ledger** → **Simulate tamper** (broken at #0) → **Restore** → **Download .md** | Same engine, a streaming input and a different output; tamper evidence you can try |
+| 1:30–2:25 | Kiro CLI: `/mcp` (specforge, 3 tools) → paste the prompt below → scaffold `scaffoldMs` → agent writes `rule-flaky-retry.ts` → `PostFileCreate` → "Tests ✓" → `specforge_evaluate_dataset` → Haunt Score 59 | A third app in under a minute; only the rule costs credits; the terminal and the browser agree |
+| 2:25–2:50 | `KIRO_USAGE.md`, the repo (`.kiro/`), then the live URL | Specs, steering, hooks, Power, MCP; MIT, local-first |
 
 ### Prompt to paste in Kiro (the app-3 segment)
-The prompt reuses the prepared sample file, so the agent writes only the rule and its test. That is what kept the rehearsal at 35 s.
+The prompt reuses the prepared sample file, so the agent writes only the rule and its test. That is what kept the rehearsal at 35 s. The rehearsal used the skill's shell command; the MCP path below has not been timed yet (spec 05 task 5.7), so rehearse it once and keep the skill prompt as the fallback.
+
+With the MCP server:
+
+```text
+Use specforge_scaffold_domain to create app-3-banshee-ci-flakiness (title "Banshee CI Flakiness", monsterClass banshee,
+accentColor #A855F7, fixturePath powers/specforge-power/skills/scaffold-domain/references/banshee-ci-runs.jsonl).
+Then write src/rules/rule-flaky-retry.ts following the rule contract (do not write a new sample),
+and finally run specforge_evaluate_dataset on app-3-banshee-ci-flakiness.
+```
+
+With the skill (rehearsed, 35 s):
 
 ```text
 Create a new SpecForge app.
@@ -153,13 +168,14 @@ pnpm dlx vercel deploy dist-site --project specforge-skeleton --create-if-missin
 
 Use `pnpm dlx`, not `npx`: inside the repo npm refuses to run (`EBADDEVENGINES`) because `package.json` pins pnpm through `devEngines`.
 
-Deployed on Dec 3, 2026: **https://specforge-skeleton.vercel.app** (Vercel project `specforge-skeleton`). The production check ran in headless Chromium with a fresh profile: landing page, both apps under their sub-paths, both fixtures, 0 console errors, 0 CSP violations, 0 outbound requests; engine 3.5 ms (app 1) and 0.3 ms (app 2).
+Deployed on Dec 3, 2026 and redeployed on Dec 4 with specs 05–06: **https://specforge-skeleton.vercel.app** (Vercel project `specforge-skeleton`). Each production check ran in headless Chromium with a fresh profile: landing page, both apps under their sub-paths, Shuffle & re-check and Simulate tamper, 0 console errors, 0 CSP violations, 0 outbound requests.
 
 `dist-site/vercel.json` and `dist-site/_headers` set the CSP (`connect-src 'none'`, `frame-ancestors 'none'`), `nosniff`, `no-referrer` and the permissions policy. App URLs end with `/`; for example, `<LIVE_URL>/app-1-vampire-spend-slayer/`.
 
 ## 5. Final checklist
 - [x] Public repo with commits inside the Submission Period; MIT `LICENSE`; `.kiro/` committed
-- [x] `CI=true pnpm test` (237), `pnpm typecheck`, `pnpm build`, `pnpm smoke:browser`, `pnpm a11y`, `pnpm smoke:template`, `pnpm build:site` all green (Dec 3, 18:05 Bogotá)
+- [x] `CI=true pnpm test` (320), `pnpm typecheck`, `pnpm build`, `pnpm smoke:browser`, `pnpm a11y`, `pnpm smoke:template`, `pnpm build:site` all green (Dec 4, 01:00 Bogotá)
+- [x] `kiro-cli mcp status --name specforge` finds the server; a Kiro chat called `specforge_evaluate_dataset` (`docs/evidence/mcp-session.md`)
 - [x] No secrets tracked
 - [x] Live URL tested in a fresh headless profile (both fixtures, 0 errors, 0 outbound); a quick look in your own incognito window is still worth it
 - [ ] Video under 3 minutes, public link

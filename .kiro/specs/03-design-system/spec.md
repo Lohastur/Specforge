@@ -18,11 +18,12 @@
 ## 3. Shared Primitives (`packages/skeleton-ui/src/`)
 - `PrivacyBanner.tsx` — Persistent "100% Client-Side • Zero Data Uploaded" badge.
 - `LatencyBadge.tsx` — Displays `performance.now()` execution time in ms.
-- `LedgerDrawer.tsx` — Inspectable SHA-256 hash chain with verification status indicator.
+- `LedgerDrawer.tsx` — Inspectable SHA-256 hash chain with verification status indicator and **Simulate tamper** on a copy (spec 06 REQ-VER-02).
 - `RuleRegistryList.tsx` — Auto-populated list of discovered `rule-*.ts` plugins.
 - `HauntScoreMeter.tsx` / `FindingsList.tsx` — generic score meter and findings list used by scaffolded domain apps.
 - `flashLimiter.ts` — `createFlashLimiter()`: every flash, pulse or glow goes through it (at most 3 per second, property-tested).
 - `theme.css` — shared skeleton (layout, buttons, focus ring, badges, reduced-motion override); each app only overrides tokens in `src/costume.css`.
+- Added by spec 06: `TrustBar.tsx` (latency, seed badge, Shuffle & re-check), `ScoreFormula.tsx`, `SiteBackLink.tsx`, and the pure helpers in `verification.ts`. `headless.ts` holds the `HeadlessApp` contract used by the MCP server (spec 05).
 
 ### 3.1 Token additions (implemented)
 - `--accent-text`: the AA-safe text variant of the accent (App 1 `#fb7185`, App 2 `#4ade80`, generated apps derived by `scaffold-cookie.mjs`).

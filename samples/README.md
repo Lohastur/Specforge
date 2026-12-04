@@ -1,11 +1,13 @@
 # Sample files for manual testing
 
-Upload these files through each app's file pickers, or paste them in. They are different from the built-in seeded fixtures. Each one exercises the rule thresholds (cases just below and just above each limit) and includes a few broken lines, so the parse warnings appear.
+Upload these files through each app's file pickers, or paste them in. They are different from the built-in seeded fixtures, which each app evaluates on load. Each one exercises the rule thresholds (cases just below and just above each limit) and includes a few broken lines, so the parse warnings appear.
+
+The same files can be scored from a Kiro chat with the `specforge` MCP server, for example `specforge_evaluate_dataset` with `app: app-2-poltergeist-telemetry` and `filePath: samples/poltergeist-black-friday.jsonl`. The Haunt Scores, finding counts and skipped-row counts below are pinned by `packages/specforge-mcp-server/test/tools.test.ts`.
 
 ## App 1: Vampire Spend Slayer (`http://127.0.0.1:5173/`)
 1. **Bank / card statement CSV:** choose `vampire-bank-statement.csv`.
 2. **Seat / usage telemetry:** choose `vampire-seat-usage.json`.
-3. Click **Hunt vampires**.
+3. Keep **Use seat/usage telemetry** checked and click **Hunt vampires**.
 
 **Expected result:** 55 records, 4 rows skipped, **Haunt Score 86**, 5 Slay Cards, **total drain $386.75**.
 

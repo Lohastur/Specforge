@@ -15,7 +15,7 @@ To avoid Python dependencies and Jinja2 `{{ }}` syntax collisions with React/TSX
 
 ## 3. Observability & Evidence (`KIRO_USAGE.md`)
 - Document each `.kiro/steering/*.md` file with a concrete before/after example of how it steered generated code.
-- Include screenshots/recordings of `PostFileCreate` and `PostToolUse` firing inside Kiro IDE.
+- Include screenshots/recordings of `PostFileCreate` and `PostToolUse` firing inside Kiro IDE (Kiro CLI evidence: `docs/evidence/cli-session-2026-12-03.md`).
 - Log any real edge-case bugs caught by `fast-check` (e.g., float precision vs. integer weights, unsorted timestamp tie-breaking).
 - **Kiro Crew (Optional):** Strictly timeboxed to <=3 hours after Waves 1–3 are deployed and verified.
 
@@ -25,7 +25,8 @@ To avoid Python dependencies and Jinja2 `{{ }}` syntax collisions with React/TSX
 - [x] Benchmark live generation of `app-3-banshee-ci-flakiness`: **35 s** end to end in Kiro CLI (`docs/evidence/app-3-rehearsal.md`).
 - [x] Implement REQ-DEV-01 (`scripts/dev.mjs`, hooks in `.kiro/hooks/`) and the static site builder (`pnpm build:site`).
 - [x] Complete `KIRO_USAGE.md` and `README.md`.
-- [ ] IDE hook screenshots (`docs/evidence/hook-verification.md`), live upload, demo video (user).
+- [x] Live upload: https://specforge-skeleton.vercel.app (Dec 3, redeployed Dec 4).
+- [ ] IDE hook screenshots (`docs/evidence/hook-verification.md`) and the demo video (user).
 
 ## 5. Deploy notes (local first)
 - `pnpm build:site` builds every app and writes `dist-site/` with a landing page, one folder per app (relative assets), and `vercel.json` / `_headers` carrying the CSP (`connect-src 'none'`, `frame-ancestors 'none'`) plus hardening headers. `--check` serves it like the hosts and runs every fixture under its sub-path.

@@ -56,6 +56,8 @@ export interface AuditEntry {
 4. **Prop 4 — Monotonicity:** Adding a non-negative finding never decreases `hauntScore`.
 5. **Prop 5 — Tamper-Evident Chain:** Modifying any field in an earlier `AuditEntry` invalidates `verifyLedgerChain(entries)`.
 
+Spec 06 (REQ-VER-02) added `inspectLedgerChain(entries)`, which names the first broken entry and the failed check, with Props 5b and 5c in the same file (8 engine properties in total).
+
 ## 4. Wave 1 Tasks
 - [x] Implement `packages/skeleton-core/src/types.ts` and `clock.ts`.
 - [x] Implement pure synchronous SHA-256 in `packages/skeleton-core/src/hash.ts`.

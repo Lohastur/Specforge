@@ -141,6 +141,8 @@ apps/app-2-poltergeist-telemetry/src/
 
 ---
 
+Later additions, specified in spec 06: `src/headless.ts` in each app (rules, parser and fixture for the MCP server, spec 05), App 1's `DrainSummary`, filters, dispute summary and telemetry toggle (`src/ui/drain.ts`, `src/ui/dispute.ts`), and App 2's `SchemaBaselinePanel` and ECG rule markers (`src/ui/schemaBaselines.ts`, `ecgMarkers()`). Both apps now evaluate their seeded fixture on load.
+
 ## 7. Correctness Properties (Frontend & Domain Rules)
 All 6 domain rules must have sibling `fast-check` tests (`{ numRuns: 500, seed: 20261031 }`) verifying:
 1. **Integer Weight Contract:** Every emitted `AnomalyFinding.severityWeight` is a non-negative integer (`Number.isInteger(w) && w >= 0`).

@@ -217,7 +217,7 @@ Priorities: **P0** is needed for the demo. **P1** is done if time allows, in the
 - [x] **6.8 (P1)** App 2: schema baseline inspector (test 10 in `test/ui/schemaBaselines.test.ts`). Seeded stream: `order.created` baseline of 5 keys from `evt-0003…evt-0014`, `amountCents` (number → string) and `currency` (missing) flagged.
 - [x] **6.9 (P1)** App 1: Copy dispute summary (test 7).
 - [x] **6.10 (P2)** ECG event markers (REQ-APP2-05: `ecgMarkers()` with properties in `test/ui/ecgPath.test.ts`; the seeded replay marks all 3 rules) and the `← All apps` link (REQ-LAND-06: `build-site.mjs` adds a `specforge-site-root` meta to each copied app; `SiteBackLink` renders only when it is present, and `pnpm build:site --check` asserts the link on every app).
-- [x] **6.11 (P0) Exit gate:** checks and redeploy done on 2026-12-04 00:50 Bogotá (live site re-checked in a fresh headless profile: 0 errors, 0 outbound); new screenshots in `docs/evidence/` (`landing.png`, `app-1-vampire-spend-slayer.png`, `app-2-poltergeist-telemetry.png`, 1280×800).
+- [x] **6.11 (P0) Exit gate:** checks and redeploy done on 2026-12-04 around 00:45 Bogotá (live site re-checked in a fresh headless profile: 0 errors, 0 outbound); new screenshots in `docs/evidence/` (`landing.png`, `app-1-vampire-spend-slayer.png`, `app-2-poltergeist-telemetry.png`, 1280×800).
   - `CI=true pnpm test`, `pnpm typecheck`, `pnpm smoke:browser`, `pnpm a11y`, `pnpm smoke:template` and `pnpm build:site` all green;
   - new screenshots in `docs/evidence/`;
   - redeploy `dist-site/` to Vercel (the user confirms the deploy), then re-check the live URL in a fresh profile.

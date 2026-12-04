@@ -21,6 +21,12 @@ The audit does catch regressions. Replacing the `:focus-visible` rule in a built
 2. **Generated accent text on raised cards: 4.41:1.** The template's accent text was derived against `--surface-card` only. With the default Banshee purple `#a855f7` it reached just 4.41:1 on `--surface-raised` (`#1d1727`). `scaffold-cookie.mjs` now derives it against the lighter surface. The result is `#ac5ef7`, which passes on both surfaces.
 3. **Generated button text: 4.49:1 for some accents.** Found by fast-check. See `fast-check-findings.md`.
 
+## Update 2026-12-04 (spec 06)
+The verification bar, Simulate tamper, App 1's filters and dispute buttons, and App 2's schema baselines added controls. `pnpm a11y` passes on both apps:
+- app-1: 18 tab stops, all with a focus ring. The Slay Card filters are a native radio group, counted as one tab stop, and the audit now checks that ArrowRight moves the selection.
+- app-2: 12 tab stops, all with a focus ring.
+- No running animations under reduced motion. The new ECG rule markers are static.
+
 ## Manual checks (to do in a real browser)
 - [ ] Lighthouse accessibility score of at least 95 on each preview URL (Chrome DevTools → Lighthouse → Accessibility, incognito).
 - [ ] Orca spot check on each app: the score announcement after loading the fixture; the Slay Card and finding headings; the ledger `<details>`.

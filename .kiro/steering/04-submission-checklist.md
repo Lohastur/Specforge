@@ -16,6 +16,7 @@ Deadline: **Dec 4, 2026, 2:00 PM PT** (17:00 Bogotá / 22:00 UTC), per the offic
 - [x] `pnpm typecheck` and `pnpm build` green.
 - [x] `pnpm smoke:browser` and `pnpm a11y` exit 0 for every app (0 console errors, 0 CSP violations, 0 outbound requests, keyboard/ARIA pass).
 - [x] Latency badge under 100 ms on each seeded fixture.
+- [x] MCP: `kiro-cli mcp status --name specforge` finds the server and a chat call returns the documented result (`docs/evidence/mcp-session.md`).
 
 ## Live deploy
 - [x] `node scripts/build-site.mjs` assembles `dist-site/` with a landing page and one folder per app.

@@ -52,6 +52,7 @@ node scripts/scaffold-cookie.mjs --slug app-4-lechuza-logins --title "La Lechuza
 - **Overwrites:** it refuses to overwrite an existing app.
 - **What happens next:** the PostToolUse(shell) hook installs, builds and serves the generic shell on the next free port.
 - **Hands off the servers:** do not run `pnpm install`, `vite` or `vite preview` yourself.
+- **MCP alternative:** if the `specforge` MCP server is connected, `specforge_scaffold_domain` (slug, title, monsterClass, accentColor, optional tagline, emoji, scheme, background, fixturePath) runs the same script and then installs, builds and serves the app itself. Use one path, not both.
 
 ## Step 3: Write the sample data
 Overwrite `apps/<slug>/src/fixtures/sample.jsonl` with 15–40 events for the topic. Write one JSON object per line, each with `id`, `ts` (ISO 8601 UTC) and `type`; every other field reaches the rule unchanged as `payload`. Plant:
@@ -73,7 +74,8 @@ Create `apps/<slug>/src/rules/rule-<name>.ts` following `references/rule-contrac
 - **PostToolUse(write)** runs the app's tests, then rebuilds:
   - your property test;
   - `rules.contract.test.ts`, which checks integer weights, order invariance and determinism for every rule;
-  - `costume.test.ts`, which checks AA contrast.
+  - `costume.test.ts`, which checks AA contrast;
+  - `headless.test.ts`, which checks that `src/headless.ts` (used by the MCP server) scores the sample exactly like the page.
 - **If a test fails,** fix the rule or a wrong test and save again. Do not weaken properties.
 
 ## Step 6 (only if asked): adjust the style
@@ -85,7 +87,7 @@ Create `apps/<slug>/src/rules/rule-<name>.ts` following `references/rule-contrac
 
 ## Step 7: Report
 Run `node scripts/dev.mjs status` and reply with:
-- the URL, and the instruction to click **Load sample**;
+- the URL (the page evaluates the sample on load; **Load sample** re-runs it);
 - `elapsedMs`, the palette (scheme, background, accent) and any warnings;
-- the test summary from the hook, and the findings the sample produces (count, total weight, Haunt Score);
+- the test summary from the hook, and the findings the sample produces (count, total weight, Haunt Score). With the MCP server connected, take them from `specforge_evaluate_dataset` on the new slug;
 - what you assumed where the prompt was silent.

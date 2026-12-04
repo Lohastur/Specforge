@@ -121,7 +121,7 @@ flowchart LR
   - Weights are integers. `hauntScore = round(100 · (1 − e^(−w/50)))`.
   - Every evaluation is chained into an audit ledger with a pure SHA-256 implementation.
   - Time comes only from an injected `LogicalClock`.
-  - Five fast-check properties (1000 runs each) cover order invariance, idempotency, bounds, monotonicity and tamper evidence.
+  - Eight fast-check properties (1,000 runs each) cover order invariance, idempotency, bounds, monotonicity and tamper evidence, including where a broken chain breaks (`inspectLedgerChain`).
 - **`packages/skeleton-ui`:** the shared accessible HUD and theme tokens.
   - The flash limiter (at most 3 flashes per second) and reduced-motion handling live here.
   - So does the Vite plugin that injects the production CSP.

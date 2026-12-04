@@ -79,11 +79,12 @@ New SpecForge app: detect expense reports submitted twice with the same amount a
      --tagline "Finds consumer groups drowning in backlog." --accent "#2DD4BF" --background "#04121A"
    ```
    - The shell hook installs, builds and serves it on the next free port, for example `http://127.0.0.1:5175/`.
+   - With the `specforge` MCP server connected, Kiro can call `specforge_scaffold_domain` instead. It runs the same script, then installs, builds and serves the app itself (MCP calls do not trigger the shell hook).
 3. **Kiro writes the sample data** (`src/fixtures/sample.jsonl`) and **one rule** (`src/rules/rule-<name>.ts`).
 4. **Hooks verify:**
    - The new-rule hook asks Kiro for a fast-check property test.
-   - The write hook runs the app's tests, then rebuilds. The tests are the rule's property test, the contract test that applies to every rule, and the costume contrast test.
-5. **Kiro reports** the URL, timings, palette, test results, the findings and its assumptions. Open the URL and click **Load sample**.
+   - The write hook runs the app's tests, then rebuilds. The tests are the rule's property test, the contract test that applies to every rule, the costume contrast test and the headless parity test.
+5. **Kiro reports** the URL, timings, palette, test results, the findings and its assumptions. Open the URL: the sample is evaluated on load, and **Shuffle & re-check** and **Simulate tamper** work as in apps 1 and 2. From a Kiro chat, `specforge_evaluate_dataset` with the new slug returns the same score and audit hash.
 
 ## 5. Do it without Kiro
 Everything above also works by hand:
@@ -124,6 +125,6 @@ pnpm apps:sync        # updates pnpm-lock.yaml and forgets the app's port
 ```
 
 ## Limits
-- **Layout:** every scaffolded app shares one layout (JSONL input, score meter, findings list). Custom visuals like App 1's gauge or App 2's ECG are extra work for Kiro and go beyond the one-minute path.
+- **Layout:** every scaffolded app shares one layout (verification bar, JSONL input, score meter with its formula, findings list, audit ledger). Custom visuals like App 1's gauge or App 2's ECG are extra work for Kiro and go beyond the one-minute path.
 - **Input format:** input is JSONL. For CSV data, ask Kiro to convert the sample to JSONL, or to add a parser like App 1's.
 - **Memory:** each running app costs ~130 MB of memory. Pause the apps you are not using with `pnpm apps:stop <app>`.

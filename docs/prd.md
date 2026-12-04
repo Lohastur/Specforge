@@ -29,6 +29,10 @@
 | `REQ-PWR-01` | Custom Kiro Power (`specforge-power`) with `scaffold-domain` skill | Power Manifest Validation | `powers/specforge-power/plugin.json` | Wave 3 |
 | `REQ-SKEL-01` | Scaffold a functional 3rd domain app live in under 60 seconds (<50 ms shell + 1 rule) | Timed E2E Scaffold | `scripts/scaffold-cookie.mjs` | Wave 3 |
 | `REQ-DEV-01` | Local-first workflow: one command installs, builds and serves every app on the next free port; Kiro hooks rebuild and serve new or changed apps | Plan / lock / port tests | `scripts/dev.mjs`, `scripts/test/plan.test.mjs` | Wave 2 |
+| `REQ-MCP-01..11` | `specforge` stdio MCP server: evaluate a dataset with an app's own rules, scaffold an app, verify a ledger; browser parity, validated inputs, derived output only (spec 05) | Path containment & argument properties, parity, stdio e2e | `packages/specforge-mcp-server/test/` | Wave 5 |
+| `REQ-UX-01..02`, `REQ-VER-01..03` | Results on first paint, seed badge, Shuffle & re-check, Simulate tamper (`inspectLedgerChain`), live score formula (spec 06) | Props 5b/5c; invariance check never false for real rules | `packages/skeleton-core/test/engine.property.test.ts`, `packages/skeleton-ui/test/verification.property.test.ts` | Wave 5 |
+| `REQ-APP1-04..07`, `REQ-APP2-04..05` | Drain KPI, Slay Card filters, dispute summary, telemetry toggle; schema baseline inspector, ECG rule markers (spec 06) | Parts sum to the total; panel agrees with the rule | `apps/*/test/ui/` | Wave 5 |
+| `REQ-LAND-01..06` | Landing page: hero, fact badges, data-driven app cards, extend card, privacy prompt, `← All apps` link (spec 06) | Escaping, fallback, site check | `scripts/test/site.test.mjs`, `pnpm build:site` | Wave 5 |
 
 ## 3. Dual Reference Applications (True Architectural Contrast)
 1. **App 1 (`app-1-vampire-spend-slayer`):**
@@ -43,15 +47,17 @@
 ## 4. Kiro Agentic Harness & Credit Budget (4,000 Credits)
 - **Steering (`.kiro/steering/*.md`):** Architectural purity, costume/a11y guardrails, `fast-check` invariants, and submission checklist.
 - **Hooks (`.kiro/hooks/*.json`):**
-  - Shell hooks (`PostToolUse` -> `vitest`) for repetitive verification (0 credits).
+  - Command hooks for repetitive verification (0 credits): `PostToolUse` on `write` runs the touched package's Vitest suites and rebuilds; `PostToolUse` on `shell` installs, builds and serves new or changed apps; `SessionStart` bootstraps.
   - Agent hook (`PostFileCreate` on `**/src/rules/rule-*.ts`) reserved exclusively for generating sibling `fast-check` property tests.
 - **Power (`powers/specforge-power`):** Uses a Node-based Cookiecutter pattern (`cookiecutter.json` + `scripts/scaffold-cookie.mjs` with TSX-safe `__COOKIE_*__` tokens) to avoid Jinja2 `{{ }}` collisions with JSX and keep 3rd-app scaffolding at 0 credits for boilerplate.
+- **MCP (`.kiro/settings/mcp.json`):** the `specforge` server (`packages/specforge-mcp-server`) runs the same scaffold and the apps' own rules from any Kiro chat, with no credits spent on scoring.
 
 ## 5. Execution Waves & Measurable Acceptance Criteria
 - **Wave 1 (Core Engine & Harness):** 5 `fast-check` properties x 1,000 runs (`seed: 20261031`) pass in under 2 seconds; zero runtime dependencies in `@specforge/skeleton-core`.
 - **Wave 2 (Dual Apps & Rules):** Both apps run via Vite, auto-discover rules via `import.meta.glob`, display `<100 ms` execution via `performance.now()`, and pass all domain tests.
 - **Wave 3 (Design, Power & 3rd App Demo):** WCAG/a11y checks pass (<=3 flashes/s, keyboard nav); `scaffold-domain` generates `app-3-banshee-ci-flakiness` in under 60 seconds; static deploy live and tested in incognito.
 - **Wave 4 (Evidence & Submission):** `KIRO_USAGE.md` linked to screenshots/logs, <3 min demo video recorded, MIT `LICENSE` and `.kiro/` committed.
+- **Wave 5 (MCP & verifiable UI, specs 05–06):** the MCP server passes its stdio e2e test and returns the browser's audit hash for each seeded fixture; every app shows its result on first paint with Shuffle & re-check and Simulate tamper; the landing page passes `pnpm build:site --check`.
 
 ## 6. Risk Register
 - **Invalid hook schema in Kiro IDE:** Test `PostFileCreate` and `PostToolUse` immediately on Day 1; verify regex vs. glob matcher and capture screenshots.
@@ -67,9 +73,9 @@
 - **2:35–2:55:** `KIRO_USAGE.md` recap + MIT open-source repo & live URLs.
 
 ## 8. Submission Checklist
-- [x] Public GitHub repository with commit history inside the hackathon window (`Lohastur/Specforge`, commits Dec 2–3, 2026)
+- [x] Public GitHub repository with commit history inside the hackathon window (`Lohastur/Specforge`, commits Dec 2–4, 2026)
 - [x] Visible `LICENSE` (MIT) at repository root
-- [x] `.kiro/` directory committed (steering, hooks, specs)
+- [x] `.kiro/` directory committed (steering, hooks, specs, settings/mcp.json)
 - [x] `KIRO_USAGE.md` documenting specs, steering, hooks, Power, and real `fast-check` findings
 - [x] Live URLs tested (https://specforge-skeleton.vercel.app, fresh browser profile: zero console errors, zero outbound requests)
 - [x] Zero secrets or API keys committed
