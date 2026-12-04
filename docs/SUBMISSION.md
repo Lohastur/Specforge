@@ -13,9 +13,9 @@
 | ---: | :--- | :--- | ---: |
 | 1 | ~~Upload `dist-site/` and get the live URL (section 4)~~ Done: https://specforge-skeleton.vercel.app | | |
 | 2 | Test the live URL in an incognito window: both fixtures, DevTools Network shows nothing outbound | you | 5 min |
-| 3 | Record the video (section 3) | you | 30–45 min |
-| 4 | Upload the video to YouTube or Vimeo (public or unlisted) | you | 10 min |
-| 5 | Commit app-3, redeploy with three apps, put the video URL in the README, push | Kiro | 5 min |
+| 3 | ~~Record the video (section 3)~~ Done (2:59) | | |
+| 4 | ~~Upload the video to YouTube as **Public**~~ Done: https://youtu.be/MAJQzEHcpIs. The official rules require it to be publicly visible on YouTube, so not unlisted and not on Vimeo | | |
+| 5 | Video URL in the README: done. Still open: merge app-3 (recorded on branch `demo/app-3`), redeploy with three apps, push | Kiro | 5 min |
 | 6 | Fill in the Devpost form with section 2 | you | 15 min |
 | 7 | Optional: social post with `#KiroweenHackathon26` | you | 5 min |
 
@@ -30,7 +30,7 @@
 **Links:**
 - Repository: https://github.com/Lohastur/Specforge
 - Live site: https://specforge-skeleton.vercel.app
-- Video: `<VIDEO_URL>`
+- Video: https://youtu.be/MAJQzEHcpIs
 
 ### Inspiration
 Most "AI anomaly detection" means uploading your bank statements or production logs to someone else's model and trusting a score you cannot explain. We wanted the opposite. Detection should be deterministic, so every score can be explained and reproduced, and private by construction: the browser itself refuses to send anything. And because every domain needs that same engine, the real product is the skeleton.
@@ -178,8 +178,8 @@ Deployed on Dec 3, 2026 and redeployed on Dec 4 with specs 05–06: **https://sp
 - [x] `kiro-cli mcp status --name specforge` finds the server; a Kiro chat called `specforge_evaluate_dataset` (`docs/evidence/mcp-session.md`)
 - [x] No secrets tracked
 - [x] Live URL tested in a fresh headless profile (both fixtures, 0 errors, 0 outbound); a quick look in your own incognito window is still worth it
-- [ ] Video under 3 minutes, public link
+- [x] Video under 3 minutes (2:59), public on YouTube: https://youtu.be/MAJQzEHcpIs
 - [x] README has the live link
-- [ ] README has the video link
+- [x] README has the video link
 - [ ] Devpost form submitted before Dec 4, 17:00 Bogotá
 - [ ] Optional: Kiro IDE hook screenshots (`docs/evidence/hook-verification.md`); social post

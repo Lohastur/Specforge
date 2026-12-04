@@ -26,5 +26,5 @@ Deadline: **Dec 4, 2026, 2:00 PM PT** (17:00 Bogotá / 22:00 UTC), per the offic
 - [x] `KIRO_USAGE.md`: specs, steering before/after, hooks, the Power, real fast-check findings.
 - [ ] IDE hook screenshots in `docs/evidence/` (`hook-verification.md`).
 - [x] `README.md`: quick start (`pnpm bootstrap`), ports, architecture, how to add a domain, live URL.
-- [ ] Demo video under 3 minutes following the PRD script (`docs/prd.md` §7, detailed in `docs/SUBMISSION.md` §3; centerpiece: live app-3 in under 60 s).
+- [x] Demo video under 3 minutes (2:59, public on YouTube: https://youtu.be/MAJQzEHcpIs) following the PRD script (`docs/prd.md` §7, detailed in `docs/SUBMISSION.md` §3; centerpiece: live app-3 in under 60 s).
 - [ ] Optional: social post with `#KiroweenHackathon26`.
