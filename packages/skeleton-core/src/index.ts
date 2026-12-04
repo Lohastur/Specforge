@@ -4,6 +4,8 @@ export type {
   AuditEntry,
   EvaluateOptions,
   EvaluationResult,
+  LedgerBreakReason,
+  LedgerInspection,
   LogicalClock,
   MonsterClass,
   NormalizedRecord,
@@ -20,6 +22,7 @@ export {
   computeEntryHash,
   computeHauntScore,
   evaluate,
+  inspectLedgerChain,
   sortRecords,
   verifyLedgerChain,
 } from './engine';

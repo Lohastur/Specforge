@@ -6,6 +6,8 @@ import type {
   AuditEntry,
   EvaluateOptions,
   EvaluationResult,
+  LedgerBreakReason,
+  LedgerInspection,
   NormalizedRecord,
 } from './types';
 
@@ -106,17 +108,31 @@ export function appendAuditEntry(
   return Object.freeze([...ledger, entry]);
 }
 
-/** True when every entry is correctly indexed, linked to its predecessor and self-hashed. */
-export function verifyLedgerChain(entries: readonly AuditEntry[]): boolean {
+/**
+ * Walks the chain and reports the first entry that is out of position, not
+ * linked to its predecessor, or no longer matching its own hash.
+ */
+export function inspectLedgerChain(entries: readonly AuditEntry[]): LedgerInspection {
   let expectedPrev = GENESIS_HASH;
   for (let i = 0; i < entries.length; i++) {
     const entry = entries[i] as AuditEntry;
-    if (entry.index !== i) return false;
-    if (entry.prevHash !== expectedPrev) return false;
-    if (entry.hash !== computeEntryHash(entry)) return false;
+    const reason: LedgerBreakReason | null =
+      entry.index !== i
+        ? 'index'
+        : entry.prevHash !== expectedPrev
+          ? 'prevHash'
+          : entry.hash !== computeEntryHash(entry)
+            ? 'hash'
+            : null;
+    if (reason !== null) return { valid: false, length: entries.length, firstInvalidIndex: i, reason };
     expectedPrev = entry.hash;
   }
-  return true;
+  return { valid: true, length: entries.length, firstInvalidIndex: null, reason: null };
+}
+
+/** True when every entry is correctly indexed, linked to its predecessor and self-hashed. */
+export function verifyLedgerChain(entries: readonly AuditEntry[]): boolean {
+  return inspectLedgerChain(entries).valid;
 }
 
 // ---------------------------------------------------------------------------

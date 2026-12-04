@@ -5,14 +5,17 @@ import { fileURLToPath } from 'node:url';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  computeEntryHash,
   computeHauntScore,
   createCounterClock,
   createFixedClock,
   evaluate,
+  inspectLedgerChain,
   verifyLedgerChain,
   type AnomalyFinding,
   type AnomalyRule,
   type AuditEntry,
+  type LedgerBreakReason,
   type NormalizedRecord,
 } from '../src/index';
 
@@ -211,7 +214,108 @@ describe('@specforge/skeleton-core engine properties', () => {
       FC_PARAMS,
     );
   });
+
+  it('Prop 5b - inspectLedgerChain agrees with verifyLedgerChain on intact and tampered ledgers', () => {
+    fc.assert(
+      fc.property(ledgerArb, fc.option(tamperArb, { nil: undefined }), (ledger, tamper) => {
+        const candidate = tamper ? applyTamper(ledger, tamper).ledger : ledger;
+        const inspection = inspectLedgerChain(candidate);
+        assert.equal(inspection.valid, verifyLedgerChain(candidate));
+        assert.equal(inspection.length, candidate.length);
+        assert.equal(inspection.firstInvalidIndex === null, inspection.valid);
+        assert.equal(inspection.reason === null, inspection.valid);
+      }),
+      FC_PARAMS,
+    );
+  });
+
+  it('Prop 5c - inspectLedgerChain locates the tampered entry and names the failed check', () => {
+    const expectedReason = (field: keyof AuditEntry): LedgerBreakReason =>
+      field === 'index' ? 'index' : field === 'prevHash' ? 'prevHash' : 'hash';
+
+    fc.assert(
+      fc.property(ledgerArb, tamperArb, (ledger, tamper) => {
+        const { ledger: tampered, target, field } = applyTamper(ledger, tamper);
+        const inspection = inspectLedgerChain(tampered);
+        assert.equal(inspection.valid, false);
+        assert.equal(inspection.firstInvalidIndex, target, `tampering ${String(field)} of entry ${target}`);
+        assert.equal(inspection.reason, expectedReason(field));
+      }),
+      FC_PARAMS,
+    );
+  });
+
+  it('Prop 5c - rewriting an entry body and its hash breaks the next link; rewriting the last entry needs an external anchor', () => {
+    fc.assert(
+      fc.property(ledgerArb, fc.nat(), fc.constantFrom(...BODY_FIELDS), fc.integer({ min: 1, max: 1_000 }), (ledger, entrySeed, field, delta) => {
+        const target = entrySeed % ledger.length;
+        const original = ledger[target] as AuditEntry;
+        const body = { ...original, [field]: (original[field] as number) + delta };
+        const rehashed: AuditEntry = { ...body, hash: computeEntryHash(body) };
+        const rewritten = ledger.map((entry, i) => (i === target ? rehashed : entry));
+        const inspection = inspectLedgerChain(rewritten);
+
+        if (target < ledger.length - 1) {
+          assert.equal(inspection.firstInvalidIndex, target + 1);
+          assert.equal(inspection.reason, 'prevHash');
+        } else {
+          // Documented limit: the chain alone cannot detect a rewritten tail. The
+          // latest hash must also be kept outside the ledger (Slay Cards, post-mortem).
+          assert.equal(inspection.valid, true);
+          assert.notEqual(rehashed.hash, original.hash);
+        }
+      }),
+      FC_PARAMS,
+    );
+  });
 });
+
+// ---------------------------------------------------------------------------
+// Ledger tampering helpers (Props 5b and 5c)
+// ---------------------------------------------------------------------------
+
+const NUMERIC_FIELDS = ['index', 'logicalTime', 'recordCount', 'hauntScore', 'findingCount'] as const;
+const HEX_FIELDS = ['prevHash', 'hash', 'findingsDigest'] as const;
+/** Fields covered by the entry hash that are not part of the chain's position or link checks. */
+const BODY_FIELDS = ['logicalTime', 'recordCount', 'hauntScore', 'findingCount'] as const;
+
+const ledgerArb: fc.Arbitrary<readonly AuditEntry[]> = fc
+  .tuple(fc.array(recordsArb, { minLength: 1, maxLength: 5 }), fc.integer({ min: -1_000, max: 1_000 }))
+  .map(([batches, start]) => {
+    const clock = createCounterClock(start);
+    let ledger: readonly AuditEntry[] = [];
+    for (const records of batches) ledger = evaluate(records, ORDER_SENSITIVE_RULES, { clock, ledger }).ledger;
+    return ledger;
+  });
+
+interface Tamper {
+  readonly entrySeed: number;
+  readonly field: (typeof NUMERIC_FIELDS)[number] | (typeof HEX_FIELDS)[number];
+  readonly delta: number;
+  readonly charIndex: number;
+}
+
+const tamperArb: fc.Arbitrary<Tamper> = fc.record({
+  entrySeed: fc.nat(),
+  field: fc.constantFrom(...NUMERIC_FIELDS, ...HEX_FIELDS),
+  delta: fc.integer({ min: 1, max: 1_000 }),
+  charIndex: fc.nat({ max: 63 }),
+});
+
+/** Changes one field of one entry without recomputing any hash. */
+function applyTamper(ledger: readonly AuditEntry[], { entrySeed, field, delta, charIndex }: Tamper) {
+  const target = entrySeed % ledger.length;
+  const original = ledger[target] as AuditEntry;
+  let value: number | string;
+  if ((NUMERIC_FIELDS as readonly string[]).includes(field)) {
+    value = (original[field] as number) + delta;
+  } else {
+    const hex = original[field] as string;
+    const nibble = parseInt(hex[charIndex] as string, 16);
+    value = hex.slice(0, charIndex) + ((nibble + (delta % 15) + 1) % 16).toString(16) + hex.slice(charIndex + 1);
+  }
+  return { ledger: ledger.map((entry, i) => (i === target ? { ...entry, [field]: value } : entry)), target, field };
+}
 
 // ---------------------------------------------------------------------------
 // REQ-CORE-01: purity, synchronous execution, zero runtime dependencies

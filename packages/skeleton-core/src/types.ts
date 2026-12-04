@@ -41,6 +41,17 @@ export interface AuditEntry {
   readonly findingsDigest: string;
 }
 
+/** Which check failed first: wrong position, broken link to the previous entry, or a body that no longer matches its hash. */
+export type LedgerBreakReason = 'index' | 'prevHash' | 'hash';
+
+export interface LedgerInspection {
+  readonly valid: boolean;
+  readonly length: number;
+  /** Index of the first entry that fails a check, or null when the chain is intact. */
+  readonly firstInvalidIndex: number | null;
+  readonly reason: LedgerBreakReason | null;
+}
+
 export interface EvaluateOptions {
   readonly clock: LogicalClock;
   /** Saturation constant for the Haunt Score. Defaults to 50. */
