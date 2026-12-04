@@ -1,13 +1,14 @@
 # How Kiro built SpecForge
 
-Kiro built this repository from a PRD and four specs in about 9 hours on Dec 2–3, 2026 (`git log`). The whole build ran in **Kiro CLI**. This file shows where each Kiro feature shaped the result and links to the evidence.
+Kiro built this repository from a [PRD](docs/prd.md) and four specs in about 9 hours on Dec 2–3, 2026, then added specs 05 (MCP server) and 06 (in-browser verification and the landing page) on Dec 3–4 (`git log`). The whole build ran in **Kiro CLI**. This file shows where each Kiro feature shaped the result and links to the evidence.
 
 | Feature | Where | What it did |
 | :--- | :--- | :--- |
-| Specs | `.kiro/specs/01…04` | EARS requirements, correctness properties and task lists. The agent worked through them wave by wave and ticked them off |
+| Specs | `.kiro/specs/01…06` | EARS requirements, correctness properties and task lists. The agent worked through them wave by wave and ticked them off |
 | Steering | `.kiro/steering/00…04` | Architecture purity, costume/a11y, fast-check rules, the local dev workflow and the submission checklist |
 | Hooks | `.kiro/hooks/*.json` | Bootstrap and serve on session start; test and rebuild after every write; sync after every shell command; generate a property test for every new rule |
-| Power | `powers/specforge-power` | `scaffold-domain` skill and a zero-credit cookiecutter that adds a new domain app in about 2 ms |
+| Power | `powers/specforge-power` | `scaffold-domain` skill and a zero-credit cookiecutter that adds a new domain app in about 3 ms |
+| MCP | `.kiro/settings/mcp.json`, `packages/specforge-mcp-server` | The `specforge` stdio server: evaluate a dataset with an app's real rules, scaffold an app, verify a ledger, from any Kiro chat |
 
 ## Specs → code
 Each spec's tasks are ticked in place, with notes where the implementation settled something the spec left open:
@@ -15,6 +16,8 @@ Each spec's tasks are ticked in place, with notes where the implementation settl
 - **02-frontend-apps.** Both apps. §4.2.1 pins down what the spec left open: how a retry storm "run" ends (any success, 4xx counts as success), whether the 60 s window is inclusive (it is), which heartbeat's interval applies (the earlier one), and what the schema-drift "per-key cap" means (one finding per schema and key).
 - **03-design-system.** Tokens plus `--accent-text`, `--accent-contrast` and `--surface-raised`, which the contrast tests showed were needed.
 - **04-observability.** The Power, the scaffold script and the 35 s rehearsal. REQ-DEV-01 was added for the local-first workflow.
+- **05-mcp-server.** Written before any code, with a decision table (hand-written JSON-RPC instead of the official SDK, which would add 17 direct dependencies a stdio server never uses) and a 30-minute handshake gate with a fallback. Two choices changed during implementation and the spec was updated: the scaffold tool calls `scaffold()` in process so `scaffold-cookie.mjs` stays the only validator, and the evaluate result reports `engineMs` and `totalMs` separately.
+- **06-verifiable-ui-and-landing.** P0/P1/P2 priorities and a list of what already existed, so nothing was rebuilt. It also adds `inspectLedgerChain` to the engine, so the UI and the MCP tool can say *where* a chain breaks.
 
 ## Steering: what each file changed
 The "before" lines show the naive pattern each rule forbids. The "after" lines are real code from this repo.
@@ -76,12 +79,31 @@ All four hooks are v1 JSON (`version`, `hooks[].trigger/matcher/action`) and val
   - A Spanish prompt ("La Lechuza Vigilante", impossible-travel logins, parchment style) produced a verified light-theme app in 62 s.
   - Guide: `docs/HOW-TO-NEW-APP.md`. Scaling review (8 apps at once): `docs/scaling-review.md`.
 
+## MCP server: `specforge`
+- **Config.** `.kiro/settings/mcp.json` runs `node packages/specforge-mcp-server/src/index.ts`. Node strips the TypeScript types itself, so there is no `dist/` to go stale between a rule edit and a demo.
+- **Same code as the browser.** Each app has `src/headless.ts` (rules, parser, fixture, App 2's 500-event window). The server loads it with Vite `runnerImport`, so `import.meta.glob` rule discovery works exactly as in the build. Modules load fresh on every call: a rule written seconds earlier counts.
+- **Parity.** For the seeded fixtures the tool's `auditHash` equals ledger entry #0 in a fresh browser tab (App 1 `fab161df95…6e76a1`, App 2 `6e0f765917…d1388e`).
+- **Hooks.** MCP calls do not fire `PostToolUse` hooks, so `specforge_scaffold_domain` runs `dev.mjs sync` itself. The rule is still written with the agent's write tool, so `auto-wire-rule` and `verify-on-write` fire as before.
+- **Safety.** Paths are resolved with `realpath` and must stay inside the repository, outside `.git/` and `node_modules/`; only `.csv`, `.json` and `.jsonl` up to 5 MB are read. Only the read-only tools are auto-approved. Results carry findings, never raw records.
+- **Tests.** 49 tests, including fast-check properties for path containment and argument validation (no invalid call ever creates a folder or runs the sync) and an end-to-end test that spawns the real process and checks that stdout carries only protocol lines.
+- **Evidence:** `docs/evidence/mcp-session.md`, with the call Kiro made on the Black Friday sample (Haunt Score 90, total weight 115, 5 findings).
+
+## Checking the claims in the browser
+Spec 06 puts the engine's guarantees one click away in every app, including scaffolded ones (`@specforge/skeleton-ui`):
+- **Shuffle & re-check** re-evaluates a seeded permutation of the displayed records with the same logical time and ledger prefix, and compares score, findings digest and audit hash. A property test shows it always reports identical for the real rules, and an example shows it reports a forged result as different.
+- **Simulate tamper** edits one score on a copy of the ledger and shows `Chain broken at entry #0: hash mismatch`.
+- **The formula** is printed under each score with the live numbers.
+- **Known limit, documented by Prop 5c:** someone who rewrites the *last* entry and recomputes its hash is not caught by the chain alone. That is why the latest hash is also printed outside the ledger, on every Slay Card and in the post-mortem.
+
 ## Real findings from property tests and audits
 Nothing below was planted. Each entry has its counterexample in the linked evidence.
 1. **fast-check: generated button text failed WCAG AA for some accent colours.** Shrunk counterexample `rgb(189, 63, 196)`: near-black text reached only 4.49:1. Fixed in `scripts/lib/contrast.mjs`. Details: `docs/evidence/fast-check-findings.md`.
 2. **Contrast test: App 2 alert text on raised surfaces reached 4.46:1.** Fixed by changing `--surface-raised`.
 3. **Contrast test: generated accent text on raised cards reached 4.41:1.** It is now derived against the lighter surface.
 4. **Example test (not fast-check): `verify` ran app tests before core tests.** Workspace packages were sorted by path, which puts `apps/` before `packages/`. Fixed in `scripts/lib/workspace.mjs`.
+
+5. **Live-site check: clicks landed before App 1 finished its on-load evaluation.** On Vercel, the Web Worker parse took longer than on localhost, so `browser-check` clicked **Shuffle & re-check** while it was still disabled. The app was right (the button is disabled until there is a result); the checker now waits for the button to be enabled.
+6. **`pnpm a11y` flagged App 1's new filter radios as unreachable by Tab.** A native radio group is a single tab stop, which is correct. The audit now treats the group as one stop and checks that the arrow keys move the selection.
 
 Mutation checks confirmed the properties fail when the code is wrong:
 - Removing the record sort breaks Prop 1.
@@ -93,9 +115,9 @@ Mutation checks confirmed the properties fail when the code is wrong:
 ## Verification commands
 | Command | What it proves |
 | :--- | :--- |
-| `CI=true pnpm test` | 237 tests: core (14), ui (9), app-1 (33), app-2 (46), scripts (135) |
+| `CI=true pnpm test` | 316 tests: core (17), ui (18), app-1 (42), app-2 (52), mcp-server (49), scripts (138) |
 | `pnpm typecheck && pnpm build` | Zero TypeScript errors; production builds with the CSP |
-| `pnpm smoke:browser` | Each app's fixture in headless Chromium: 0 console errors, 0 CSP violations, 0 outbound requests, engine under 100 ms (app-1 ≈ 3.5 ms, app-2 ≈ 0.3 ms) |
-| `pnpm a11y` | Keyboard-only operation, focus rings, ARIA, reduced motion |
+| `pnpm smoke:browser` | Each app's fixture in headless Chromium: 0 console errors, 0 CSP violations, 0 outbound requests, engine under 100 ms (first evaluation on page load 3.4–4.6 ms, repeats 0.4–0.7 ms; see the README benchmarks) |
+| `pnpm a11y` | Keyboard-only operation, focus rings, radio groups, ARIA, reduced motion |
 | `pnpm smoke:template` | The Power's template end to end |
 | `pnpm build:site` | The static site with its own sub-path check |

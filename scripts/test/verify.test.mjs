@@ -27,7 +27,7 @@ describe('verify: path → test targets', () => {
   });
 
   it('ignores docs and paths outside the repo', () => {
-    expect(targets('prd.md', '/etc/passwd', '../elsewhere/file.ts')).toEqual({ packages: [], scripts: false });
+    expect(targets('docs/prd.md', 'README.md', '/etc/passwd', '../elsewhere/file.ts')).toEqual({ packages: [], scripts: false });
     expect(toRepoPath('/etc/passwd', ROOT)).toBeNull();
   });
 

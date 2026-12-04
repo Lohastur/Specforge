@@ -39,7 +39,7 @@ Apps 1–2 plus 6 apps scaffolded from the template (`app-4` … `app-9`, one ac
 | 7 | `verify` after a core change runs every app's tests one after another | **Open.** ~0.5 s per app, fine up to dozens. Running them in parallel is a small change if needed |
 | 8 | Scaffolded apps all have the same layout: JSONL input, score meter, findings list | **Open, by design.** Topic and style come from the prompt. A custom visual (a gauge, an ECG) is extra agent work beyond the 60 s path, as in apps 1 and 2 |
 | 9 | The template only reads JSONL | **Open.** CSV sources need a parser like App 1's, or a conversion to JSONL first |
-| 10 | The PRD scopes the hackathon submission to apps 1–2 plus the live app-3 | **Unchanged.** More apps are a template capability, not a submission goal |
+| 10 | The [PRD](prd.md) scopes the hackathon submission to apps 1–2 plus the live app-3 | **Unchanged.** More apps are a template capability, not a submission goal |
 
 ## Prompt-driven trial run
 Following `docs/HOW-TO-NEW-APP.md` in Kiro CLI with a Spanish prompt ("La Lechuza Vigilante", impossible-travel logins, parchment style):
